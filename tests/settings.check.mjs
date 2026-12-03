@@ -1,7 +1,8 @@
 // Static check of the Style Settings block in theme.css; no Obsidian needed.
 // Style Settings shows `title.<lang>` / `description.<lang>` when Obsidian's
-// language matches, so every option needs a Chinese title, and a Chinese
-// description wherever it has an English one. Also catches duplicate ids.
+// language matches exactly, so every option needs a Chinese title, and a Chinese
+// description wherever it has an English one, in Simplified (`.zh`) and Traditional
+// (`.zh-TW`, from scripts/zh-tw.mjs). Also catches duplicate ids.
 // Usage: node tests/settings.check.mjs [theme.css]
 import {readFileSync} from 'node:fs';
 const css=readFileSync(process.argv[2]??new URL('../theme.css',import.meta.url),'utf8');
@@ -18,7 +19,8 @@ for(const i of items){
  if(ids.has(i.id))failures.push(`duplicate id ${i.id}`);ids.add(i.id);
  if(i.title&&!i['title.zh'])failures.push(`${i.id}: no title.zh`);
  if(i.description&&!i['description.zh'])failures.push(`${i.id}: no description.zh`);
- for(const k of ['title.zh','description.zh'])if(i[k]!==undefined&&!/[一-鿿]/.test(i[k]))failures.push(`${i.id}: ${k} has no Chinese`);
+ for(const k of ['title','description'])if(i[`${k}.zh`]!==undefined&&i[`${k}.zh-TW`]===undefined)failures.push(`${i.id}: no ${k}.zh-TW (node scripts/zh-tw.mjs)`);
+ for(const k of ['title.zh','description.zh','title.zh-TW','description.zh-TW'])if(i[k]!==undefined&&!/[一-鿿]/.test(i[k]))failures.push(`${i.id}: ${k} has no Chinese`);
 }
 // The header comment is the version people see in a copied theme.css.
 const manifest=JSON.parse(readFileSync(new URL('../manifest.json',import.meta.url),'utf8'));

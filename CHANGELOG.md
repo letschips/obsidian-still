@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.24.0 · 2026-12-03
+
+### Added
+- **Traditional Chinese settings.** With Obsidian set to 繁體中文, the Style Settings titles and descriptions now show in Traditional Chinese instead of falling back to English.
+
+### 中文
+- 新增：繁体中文设置项。Obsidian 设为繁體中文时，Style Settings 里的标题和说明显示繁体，不再退回英文。
+
 ## 0.23.11 · 2026-11-27
 
 ### Fixed
