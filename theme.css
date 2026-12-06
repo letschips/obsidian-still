@@ -1,6 +1,6 @@
 /*
   Still — a quiet, monochrome theme for Obsidian
-  Version 0.24.1 · MIT License · https://github.com/letschips
+  Version 0.24.2 · MIT License · https://github.com/letschips
 
   Inspired by whirl (github.com/whirlchat/whirl, MIT) for its tonal ladder,
   hairlines and motion, and by Baseline (github.com/svnaxis/obsidian-baseline,
@@ -3036,11 +3036,11 @@ body:not(.is-mobile) .workspace-ribbon.mod-primary .side-dock-ribbon-action {
 }
 
 .menu {
-  padding: var(--still-menu-pad);
+  padding: 4px;
 }
 
 .menu-item {
-  border-radius: var(--still-menu-item-radius);
+  border-radius: var(--radius-s);
   padding: var(--still-row-y, 5px) 8px;
   font-size: var(--font-ui-small);
 }
@@ -3058,11 +3058,24 @@ body:not(.is-mobile) .workspace-ribbon.mod-primary .side-dock-ribbon-action {
 }
 
 .suggestion-container {
-  padding: var(--still-menu-pad);
+  padding: 4px;
   border-radius: var(--menu-radius);
 }
 
 .suggestion-item {
+  border-radius: var(--radius-s);
+}
+
+body:not(.is-mobile) :is(.menu, .suggestion-container) {
+  padding: var(--still-menu-pad);
+}
+
+/* Obsidian 1.15 core puts 6px padding on .menu-scroll; keep a single concentric 6px layer on desktop .menu. */
+body:not(.is-mobile) .menu > .menu-scroll {
+  padding: 0;
+}
+
+body:not(.is-mobile) :is(.menu-item, .suggestion-container .suggestion-item) {
   border-radius: var(--still-menu-item-radius);
 }
 
@@ -3110,8 +3123,9 @@ body.is-popout-modal .modal-container.mod-dim .modal {
   letter-spacing: -0.01em;
 }
 
-/* Concentric dialog inset: 14px bottom pad + 16px pill button radius = 30px (--modal-radius at default roundness). */
-body:not(.is-mobile):not(.is-popout-modal) .modal:not(.mod-settings):not(.mod-community-modal) {
+/* Concentric dialog inset: 14px bottom pad + 16px pill button radius = 30px (--modal-radius at default roundness).
+   Keep specificity at (0,1,0) via :where() so plugin modals (.modal.<class>) win outright. */
+:where(body:not(.is-mobile):not(.is-popout-modal)) .modal:where(:not(.mod-settings):not(.mod-community-modal)) {
   padding: 18px 16px 14px;
 }
 
@@ -3124,11 +3138,19 @@ body:not(.is-phone) .prompt-input-container input.prompt-input {
   box-shadow: none;
 }
 
-body:not(.is-phone) .prompt-results {
+.prompt-results {
+  padding: 4px;
+}
+
+.prompt-results .suggestion-item {
+  padding: calc(var(--still-row-y, 5px) + 2px) 10px;
+}
+
+body:not(.is-mobile) .prompt-results {
   padding: var(--still-prompt-pad);
 }
 
-body:not(.is-phone) .prompt-results .suggestion-item {
+body:not(.is-mobile) .prompt-results .suggestion-item {
   border-radius: var(--still-prompt-item-radius);
   padding: calc(var(--still-row-y, 5px) + 2px) 14px;
 }

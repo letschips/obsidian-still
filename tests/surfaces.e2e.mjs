@@ -193,6 +193,28 @@ const code=String.raw`(async()=>{
     const s=view.getComputedStyle(menu),bg=s.backgroundColor;check(palette+' menu stays opaque',/^rgb\(/.test(bg),{bg});
    }
    const cell=reading.querySelector('td');const cs=view.getComputedStyle(cell);check('Table keeps natural word wrapping',cs.wordBreak==='normal'&&cs.overflowWrap==='normal',{wordBreak:cs.wordBreak,overflowWrap:cs.overflowWrap});
+   stage='0.24.1 regressions';
+   const reg=doc.createElement('div');
+   reg.style.cssText='position:fixed;left:0;top:0;width:480px;visibility:hidden;pointer-events:none';
+   reg.innerHTML='<style>.modal.still-plugin-modal-probe{padding:0}</style><div class="menu still-reg-menu" style="position:relative;inset:auto;width:220px;animation:none"><div class="menu-scroll"><div class="menu-item">Item</div></div></div><div class="modal-container" style="position:relative;inset:auto"><div class="modal still-plugin-modal-probe" style="position:relative"></div><div class="modal still-plain-modal-probe" style="position:relative"></div></div><div class="suggestion-container still-reg-sug" style="position:relative;inset:auto">s</div><div class="prompt still-reg-prompt" style="position:relative;inset:auto"><div class="prompt-results"><div class="suggestion-item">i</div></div></div>';
+   host.append(reg);
+   const rm=reg.querySelector('.still-reg-menu'),rs=rm.querySelector('.menu-scroll'),ri=rm.querySelector('.menu-item');
+   const mr=rm.getBoundingClientRect(),ir=ri.getBoundingClientRect();
+   const menuDx=Math.round((ir.left-mr.left)*100)/100,menuDy=Math.round((ir.top-mr.top)*100)/100,scrollPad=view.getComputedStyle(rs).paddingTop;
+   check('Desktop native menu keeps a single 6px concentric layer',Math.abs(menuDx-6)<=1&&Math.abs(menuDy-6)<=1&&scrollPad==='0px',{menuDx,menuDy,scrollPad});
+   const plugPad=view.getComputedStyle(reg.querySelector('.still-plugin-modal-probe')).padding,plainPad=view.getComputedStyle(reg.querySelector('.still-plain-modal-probe')).padding;
+   check('Plugin modal padding beats Still plain dialog inset',plugPad==='0px'&&plainPad==='18px 16px 14px',{plugPad,plainPad});
+   const hadMob=doc.body.classList.contains('is-mobile'),hadPh=doc.body.classList.contains('is-phone'),hadTab=doc.body.classList.contains('is-tablet');
+   doc.body.classList.add('is-mobile','is-phone');doc.body.classList.remove('is-tablet');
+   const phoneSugPad=view.getComputedStyle(reg.querySelector('.still-reg-sug')).padding;
+   doc.body.classList.remove('is-phone');doc.body.classList.add('is-tablet');
+   const tabletPromptPad=view.getComputedStyle(reg.querySelector('.still-reg-prompt .prompt-results')).padding;
+   const tabletItemBr=view.getComputedStyle(reg.querySelector('.still-reg-prompt .suggestion-item')).borderTopLeftRadius;
+   const radiusRef=doc.createElement('div');radiusRef.style.borderTopLeftRadius='var(--radius-s)';reg.append(radiusRef);
+   const expectedRadiusS=view.getComputedStyle(radiusRef).borderTopLeftRadius;
+   doc.body.classList.toggle('is-mobile',hadMob);doc.body.classList.toggle('is-phone',hadPh);doc.body.classList.toggle('is-tablet',hadTab);
+   reg.remove();
+   check('Mobile keeps original 4px suggestion/prompt padding and radius-s item corners',phoneSugPad==='4px'&&tabletPromptPad==='4px'&&tabletItemBr===expectedRadiusS,{phoneSugPad,tabletPromptPad,tabletItemBr,expectedRadiusS});
    stage='resize';win.setSize(380,660);await pause(100);const r=reading.getBoundingClientRect();check('Narrow reading area remains available',r.width>0&&r.width<=380,{width:r.width});
   }
   return JSON.stringify({vault:app.vault.getName(),theme:app.customCss.theme,mode:MODE,results,passed:results.filter(r=>r.pass).length,total:results.length});

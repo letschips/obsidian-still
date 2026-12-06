@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.24.2 · 2026-12-06
+
+### Fixed
+- **Plugin modal layouts stay intact.** Lowered the plain desktop dialog padding selector to `(0,1,0)` via `:where()` so plugin modals (such as Crisp Search) keep their own padding instead of being narrowed by Still's default dialog inset.
+- **Desktop native menus keep a single 6px concentric inset.** Cleared Obsidian 1.15 core's extra 6px padding on desktop `.menu > .menu-scroll` so the first item sits 6px from the outer frame (matching `20px` outer / `14px` item corners) instead of stacking to 12px.
+- **Mobile floating surfaces stay unchanged.** Scoped the 0.24.1 concentric padding and corner overrides strictly to `body:not(.is-mobile)`, restoring 4px phone suggestion padding and 4px tablet prompt results padding / `--radius-s` corners.
+
+### 中文
+- 修复：将桌面普通弹窗内边距选择器通过 `:where()` 降至 `(0,1,0)`，不再覆盖 Crisp Search 等插件弹窗自有布局。
+- 修复：清零桌面端 `.menu > .menu-scroll` 叠加的 6px 核心内边距，使原生菜单仅保留单层 6px 同心边距（外圆角 20px、条目圆角 14px、实测偏移 6px）。
+- 修复：将 0.24.1 的同心内边距与圆角改动严格限定在 `body:not(.is-mobile)`，手机建议浮层与平板命令面板恢复原有 4px 内边距与 `--radius-s` 圆角。
+
 ## 0.24.1 · 2026-12-06
 
 ### Changed
