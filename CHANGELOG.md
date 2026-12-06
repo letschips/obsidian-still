@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.24.3 · 2026-12-06
+
+### Fixed
+- **Quiet status bar fits narrow windows.** Status items wrap when space runs out, keeping the first and last items inside the window. On wider windows the bar fits on one line.
+- **Graphite Ink links are easier to spot.** A stronger underline distinguishes links from surrounding text in Reading View and Live Preview.
+- **Small colored headings are easier to read in light mode.** H3–H5 now use deeper default hues. Custom heading colors still take precedence.
+
+### 中文
+- 修复「安静的状态栏」在窄窗裁切项目的问题。空间不足时自动换行，宽窗仍显示为一行。
+- 加深「石墨墨色」的链接下划线，让阅读视图和实时预览中的链接更容易辨认。
+- 加深浅色模式下 H3–H5 的默认彩色标题，自选标题颜色仍优先生效。
+
 ## 0.24.2 · 2026-12-06
 
 ### Fixed

@@ -1,6 +1,6 @@
 /*
   Still — a quiet, monochrome theme for Obsidian
-  Version 0.24.2 · MIT License · https://github.com/letschips
+  Version 0.24.3 · MIT License · https://github.com/letschips
 
   Inspired by whirl (github.com/whirlchat/whirl, MIT) for its tonal ladder,
   hairlines and motion, and by Baseline (github.com/svnaxis/obsidian-baseline,
@@ -4350,7 +4350,7 @@ body.still-graphite {
 /* In the editor the line is drawn by an inner .cm-underline, which does not
    take its parent's decoration color. */
 body.still-graphite :is(.markdown-rendered a, .cm-hmd-internal-link, .cm-link, .cm-url, :is(.cm-hmd-internal-link, .cm-link, .cm-url) .cm-underline) {
-  text-decoration-color: var(--still-hairline-strong);
+  text-decoration-color: color-mix(in srgb, currentColor 60%, transparent);
 }
 
 body.still-plain-tags,
@@ -4369,10 +4369,16 @@ body.still-keep-done-tasks {
   --checklist-done-color: var(--text-normal);
 }
 
-/* Option: heading text takes one hue per level. Each hue is mixed 75/25 with
-   the text color so it stays readable in light and dark. The hues are set
+/* Option: heading text takes one hue per level. Small headings use more
+   of the text color in light mode for contrast. The hues are set
    here rather than through --hN-color, which Still keeps muted for H4/H6.
    A heading color picked in the settings wins over the hue. */
+body.theme-light.still-colored-headings {
+  --still-h3-light-hue: color-mix(in srgb, var(--color-yellow) 65%, var(--text-normal));
+  --still-h4-light-hue: color-mix(in srgb, var(--color-green) 65%, var(--text-normal));
+  --still-h5-light-hue: color-mix(in srgb, var(--color-blue) 50%, var(--text-normal));
+}
+
 body.still-colored-headings :is(.markdown-rendered h1, .HyperMD-header-1) {
   color: var(--still-h1-color, color-mix(in srgb, var(--color-red) 75%, var(--text-normal)));
 }
@@ -4380,13 +4386,13 @@ body.still-colored-headings :is(.markdown-rendered h2, .HyperMD-header-2) {
   color: var(--still-h2-color, color-mix(in srgb, var(--color-orange) 75%, var(--text-normal)));
 }
 body.still-colored-headings :is(.markdown-rendered h3, .HyperMD-header-3) {
-  color: var(--still-h3-color, color-mix(in srgb, var(--color-yellow) 75%, var(--text-normal)));
+  color: var(--still-h3-color, var(--still-h3-light-hue, color-mix(in srgb, var(--color-yellow) 75%, var(--text-normal))));
 }
 body.still-colored-headings :is(.markdown-rendered h4, .HyperMD-header-4) {
-  color: var(--still-h4-color, color-mix(in srgb, var(--color-green) 75%, var(--text-normal)));
+  color: var(--still-h4-color, var(--still-h4-light-hue, color-mix(in srgb, var(--color-green) 75%, var(--text-normal))));
 }
 body.still-colored-headings :is(.markdown-rendered h5, .HyperMD-header-5) {
-  color: var(--still-h5-color, color-mix(in srgb, var(--color-blue) 60%, var(--text-normal)));
+  color: var(--still-h5-color, var(--still-h5-light-hue, color-mix(in srgb, var(--color-blue) 60%, var(--text-normal))));
 }
 body.still-colored-headings :is(.markdown-rendered h6, .HyperMD-header-6) {
   color: var(--still-h6-color, color-mix(in srgb, var(--color-purple) 75%, var(--text-normal)));
@@ -4462,7 +4468,9 @@ body.still-quiet-status:not(.is-mobile) .status-bar {
   bottom: 4px;
   translate: -50% 0;
   justify-content: center;
-  max-width: 100%;
+  flex-wrap: wrap;
+  width: max-content;
+  max-width: calc(100% - 16px);
   padding: 4px 8px;
   border-radius: 999px;
   isolation: isolate;
