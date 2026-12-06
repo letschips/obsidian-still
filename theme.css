@@ -1,6 +1,6 @@
 /*
   Still — a quiet, monochrome theme for Obsidian
-  Version 0.24.0 · MIT License · https://github.com/letschips
+  Version 0.24.1 · MIT License · https://github.com/letschips
 
   Inspired by whirl (github.com/whirlchat/whirl, MIT) for its tonal ladder,
   hairlines and motion, and by Baseline (github.com/svnaxis/obsidian-baseline,
@@ -950,6 +950,8 @@ body {
   /* Motion: whirl's ease-out for entrances, a glide for panels. */
   --still-ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
   --still-glide: cubic-bezier(0.32, 0.72, 0, 1);
+  --still-spring: linear(0, 0.08, 0.26, 0.471, 0.668, 0.828, 0.945, 1.019, 1.059, 1.072, 1.07, 1.058, 1.043, 1.028, 1.015, 1.006, 1, 0.996, 0.995, 0.995, 1);
+  --still-spring-snappy: linear(0, 0.073, 0.236, 0.43, 0.615, 0.77, 0.888, 0.97, 1.02, 1.046, 1.054, 1.052, 1.043, 1.033, 1.023, 1.014, 1.007, 1.002, 0.999, 0.998, 1);
   --still-fast: 140ms;
   --still-moderate: 240ms;
   --still-peek-delay: 150ms;
@@ -976,6 +978,10 @@ body {
   --callout-radius: var(--still-content-radius);
   --code-radius: var(--still-content-radius);
   --menu-radius: var(--radius-m);
+  --still-menu-pad: 6px;
+  --still-menu-item-radius: max(0px, calc(var(--menu-radius) - var(--still-menu-pad)));
+  --still-prompt-pad: 10px;
+  --still-prompt-item-radius: max(0px, calc(var(--modal-radius) - var(--still-prompt-pad)));
   --tab-curve: 0px;
   --tag-radius: calc(5px * var(--still-r));
 
@@ -3030,11 +3036,11 @@ body:not(.is-mobile) .workspace-ribbon.mod-primary .side-dock-ribbon-action {
 }
 
 .menu {
-  padding: 4px;
+  padding: var(--still-menu-pad);
 }
 
 .menu-item {
-  border-radius: var(--radius-s);
+  border-radius: var(--still-menu-item-radius);
   padding: var(--still-row-y, 5px) 8px;
   font-size: var(--font-ui-small);
 }
@@ -3052,12 +3058,12 @@ body:not(.is-mobile) .workspace-ribbon.mod-primary .side-dock-ribbon-action {
 }
 
 .suggestion-container {
-  padding: 4px;
+  padding: var(--still-menu-pad);
   border-radius: var(--menu-radius);
 }
 
 .suggestion-item {
-  border-radius: var(--radius-s);
+  border-radius: var(--still-menu-item-radius);
 }
 
 .popover.hover-popover {
@@ -3104,6 +3110,11 @@ body.is-popout-modal .modal-container.mod-dim .modal {
   letter-spacing: -0.01em;
 }
 
+/* Concentric dialog inset: 14px bottom pad + 16px pill button radius = 30px (--modal-radius at default roundness). */
+body:not(.is-mobile):not(.is-popout-modal) .modal:not(.mod-settings):not(.mod-community-modal) {
+  padding: 18px 16px 14px;
+}
+
 body:not(.is-phone) .prompt-input-container {
   border-bottom: 1px solid var(--still-hairline);
 }
@@ -3113,12 +3124,13 @@ body:not(.is-phone) .prompt-input-container input.prompt-input {
   box-shadow: none;
 }
 
-.prompt-results {
-  padding: 4px;
+body:not(.is-phone) .prompt-results {
+  padding: var(--still-prompt-pad);
 }
 
-.prompt-results .suggestion-item {
-  padding: calc(var(--still-row-y, 5px) + 2px) 10px;
+body:not(.is-phone) .prompt-results .suggestion-item {
+  border-radius: var(--still-prompt-item-radius);
+  padding: calc(var(--still-row-y, 5px) + 2px) 14px;
 }
 
 .prompt-instructions {
@@ -3237,28 +3249,28 @@ body.is-frameless.is-hidden-frameless.is-popout-modal:not(.is-fullscreen):not(.i
   border-color: var(--still-hairline);
 }
 
-/* Entrance: a fade with a short rise; opacity and transform only. */
+/* Entrance: damped CSS linear() springs; opacity and 2D transform only. */
 @keyframes still-pop {
   from {
     opacity: 0;
-    transform: translateY(-3px) scale(0.985);
+    transform: translateY(-4px) scale(0.945);
   }
 }
 
 @keyframes still-rise {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.99);
+    transform: translateY(10px) scale(0.935);
   }
 }
 
-body:not(.still-motion-off):not(.is-mobile) :is(.menu, .suggestion-container, .popover.hover-popover) {
-  animation: still-pop var(--still-fast) var(--still-ease-out);
+body:not(.still-motion-off):not(.is-mobile) :is(.menu, .suggestion-container, .popover.hover-popover, .notice) {
+  animation: still-pop 300ms var(--still-spring-snappy);
   transform-origin: top center;
 }
 
 body:not(.still-motion-off):not(.is-popout-modal):not(.is-mobile) .modal-container :is(.modal, .prompt) {
-  animation: still-rise 200ms var(--still-ease-out);
+  animation: still-rise 420ms var(--still-spring);
 }
 
 /* ========================================================================== */
@@ -5054,7 +5066,7 @@ body.is-tablet .workspace-drawer:not(.is-pinned) .workspace-drawer-inner {
 /* ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.menu, .suggestion-container, .popover, .modal, .prompt) {
+  :is(.menu, .suggestion-container, .popover, .notice, .modal, .prompt) {
     animation: none !important;
   }
 

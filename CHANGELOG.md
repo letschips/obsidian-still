@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.24.1 · 2026-12-06
+
+### Changed
+- **Damped spring float entrances.** Menus, suggestions, popovers, notices, prompts and dialogs now enter on pure-CSS `linear()` damped springs (`300ms` / `420ms`, opacity and 2D transform only). Both the "Disable entrance animations" option and `prefers-reduced-motion` continue to turn them off.
+- **Concentric corners on floating surfaces.** Desktop menus and suggestion lists use `6px` padding with `max(0px, menu-radius - 6px)` item corners; desktop prompts use `10px` results padding with `max(0px, modal-radius - 10px)` item corners and `24px` left text alignment matching the search input; standard dialogs adjust bottom inset to align with pill action buttons.
+
+### 中文
+- 优化：浮层入场动效升级为纯 CSS `linear()` 阻尼弹簧（菜单/建议/悬停窗/通知 `300ms`，命令面板/弹窗 `420ms`，仅使用透明度与 2D 变换），同时继续遵循「关闭入场动画」选项与系统减少动态效果设置。
+- 优化：桌面端浮层改用同心圆角几何——菜单与建议列表内边距 `6px`、条目圆角按 `max(0px, 外圆角 - 6px)` 推导；命令面板列表区改为 `10px` 内边距与同心条目圆角，文字左缘与输入框 `24px` 对齐；普通弹窗底边距与底部胶囊按钮圆角对齐。
+
 ## 0.24.0 · 2026-12-03
 
 ### Added
