@@ -65,6 +65,7 @@ if (e2eVault) {
     ['tests/reading-contrast.e2e.mjs', 'reading-contrast.json'],
     ['tests/status-bar-layout.e2e.mjs', 'status-bar-layout.json'],
     ['tests/surfaces.e2e.mjs', 'surfaces.json'],
+    ['tests/peek-matrix.e2e.mjs', 'peek-matrix.json'],
   ];
   const summary = [];
   for (const [script, file] of e2eScripts) {

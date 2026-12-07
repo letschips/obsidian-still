@@ -25,7 +25,7 @@ Open an [issue](https://github.com/letschips/obsidian-still/issues) with:
 - **Obsidian variables first.** Override core variables under `body`, `.theme-light` and `.theme-dark` before reaching for selectors. Keep selectors short and low in specificity; element-level rules (`button`, `input:focus`, `:focus-visible`) go inside `:where()` so plugins can override them.
 - **Light to render.** No `backdrop-filter`, 3D transforms or `will-change`, no `filter` on the interface (the opt-in Dark PDFs option inverts PDF pages, nothing else), and no `:has()` on `body` or other wide containers. Panels move with `transform` and `opacity`; any other transition stays on a few small elements.
 - **Opaque by design.** Still never makes the window translucent and never forces workspace backgrounds with `!important`. The header of `theme.css` names every use of `!important` (inline styles core writes on collapsed sidebars and phone drawers, reduced motion, plugin guards in translucent windows, and the window background on printed pages); a new one needs the same kind of reason.
-- **Options are additive.** Still works without Style Settings. Every new option is off by default and has an English and a Chinese title (`title.zh`), plus `description.zh` when it has a description. Traditional Chinese (`.zh-TW`) is generated from them with `node scripts/zh-tw.mjs` (needs `npm i --no-save opencc-js@1.0.5`).
+- **Options are additive.** Still works without Style Settings. Every new option is off by default and has an English and a Chinese title (`title.zh`), plus `description.zh` when it has a description. Traditional Chinese (`.zh-TW`) is generated from them with `node scripts/zh-tw.mjs` (needs `npm i --no-save opencc-js@1.0.5`). `tests/static.check.mjs` also enforces the `@settings` control/toggle budget — prefer merging into existing options or presets before adding new switches.
 - **Accent and fonts follow Obsidian.** Settings → Appearance stays in charge.
 - **No remote assets.** Obsidian's [developer policies](https://docs.obsidian.md/Developer+policies) don't allow themes to load fonts or images from the network.
 - **Obsidian 1.14 or later.** No selectors for older class names.
@@ -42,7 +42,7 @@ If a change fixes a bug that a check could catch, add the check, and make sure i
 
 ## Releases
 
-Maintainers bump `version` in `manifest.json`, add a `CHANGELOG.md` entry, and push a matching tag. The workflow in `.github/workflows/release.yml` drafts a release with `manifest.json` and `theme.css`.
+Maintainers bump `version` in `manifest.json`, add a `CHANGELOG.md` entry, complete [docs/RELEASE-CHECKLIST.md](./docs/RELEASE-CHECKLIST.md) for pre-release cross-platform smoke checks, and push a matching tag. The workflow in `.github/workflows/release.yml` drafts a release with `manifest.json` and `theme.css`.
 
 ## License
 

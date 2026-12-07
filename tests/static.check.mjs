@@ -424,6 +424,19 @@ const settingsItems = [];
   check('@settings wired to CSS', missing.length === 0, missing.slice(0, 5).join('; '));
 }
 
+// 16. @settings control budget (guards against switch proliferation).
+{
+  const MAX_SETTINGS_CONTROLS = 79;
+  const MAX_CLASS_TOGGLES = 45;
+  const controls = settingsItems.filter(i => i.type && i.type !== 'heading');
+  const toggles = controls.filter(i => i.type === 'class-toggle');
+  check(
+    '@settings control budget',
+    controls.length <= MAX_SETTINGS_CONTROLS && toggles.length <= MAX_CLASS_TOGGLES,
+    `${controls.length}/${MAX_SETTINGS_CONTROLS} controls, ${toggles.length}/${MAX_CLASS_TOGGLES} class-toggles — merge into an existing option/preset or justify bumping the cap`,
+  );
+}
+
 console.log(`${checksRun} checks, ${failures.length} problems`);
 for (const f of failures) console.log(`FAIL ${f}`);
 process.exitCode = failures.length ? 1 : 0;
