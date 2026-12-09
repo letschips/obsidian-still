@@ -1,6 +1,6 @@
 /*
   Still — a quiet, monochrome theme for Obsidian
-  Version 0.24.8 · MIT License · https://github.com/letschips
+  Version 0.24.9 · MIT License · https://github.com/letschips
 
   Inspired by whirl (github.com/whirlchat/whirl, MIT) for its tonal ladder,
   hairlines and motion, and by Baseline (github.com/svnaxis/obsidian-baseline,
@@ -9,7 +9,8 @@
 
   Principles
   - Obsidian variables first; selectors stay short and low in specificity.
-  - Light to render: no backdrop blur or filters on the interface, no 3D
+  - Light to render: no backdrop blur or filters on the interface (one
+    exception: the note blurs under full-screen phone sidebars), no 3D
     transforms or will-change, no body-level :has(). Motion animates
     transform and opacity on a few panels only.
   - Works without Style Settings. Every option below is additive.
@@ -18,9 +19,9 @@
     than solid border tones, and never forces workspace backgrounds with
     !important. The only !important rules override inline styles Obsidian
     writes on collapsed sidebars (sidebar peek) and phone drawers (Push
-    drawers), switch motion off for reduced motion, keep plugins from
-    blurring or promoting layers inside a translucent window, and keep the
-    window background off printed pages.
+    drawers, Full-screen sidebars), switch motion off for reduced motion,
+    keep plugins from blurring or promoting layers inside a translucent
+    window, and keep the window background off printed pages.
   - Accent and fonts follow Settings → Appearance.
 */
 
@@ -760,9 +761,9 @@ settings:
     title: Full-screen sidebars on phones
     title.zh: 手机侧栏全屏
     title.zh-TW: 手機側欄全螢幕
-    description: Swiped-in sidebars cover the whole screen instead of leaving a strip of the note beside them. Also applies to narrow iPad windows (Split View, Slide Over).
-    description.zh: 滑出的侧栏铺满整屏，旁边不再露出一截笔记。iPad 分屏等窄窗口同样生效。
-    description.zh-TW: 滑出的側欄鋪滿整屏，旁邊不再露出一截筆記。iPad 分屏等窄視窗同樣生效。
+    description: Swiped-in sidebars cover the whole screen instead of leaving a strip of the note beside them. On phones the note stays put underneath, blurred. Also applies to narrow iPad windows (Split View, Slide Over).
+    description.zh: 滑出的侧栏铺满整屏，旁边不再露出一截笔记。手机上笔记留在原处，在侧栏下方虚化。iPad 分屏等窄窗口同样生效。
+    description.zh-TW: 滑出的側欄鋪滿整屏，旁邊不再露出一截筆記。手機上筆記留在原處，在側欄下方虛化。iPad 分屏等窄視窗同樣生效。
     type: class-toggle
     default: false
   -
@@ -4946,6 +4947,75 @@ body.is-phone.still-full-drawers {
   }
 }
 
+/* Full-screen sidebars on phones (1.15): core slides the note and tab bar a
+   whole screen away to uncover the drawer, and fades the drawer's content
+   in. Instead the note stays put and blurs fully as soon as the gesture
+   starts, and core's dimming covers, whose opacity follows the finger,
+   become a veil in the sidebar's tone. Blurring the note itself, not the
+   covers, avoids a sharp copy showing through while the sidebar is half
+   open. The floating tab bar draws its pill on itself, which a blur of its
+   contents would leave sharp, so it steps out instead and the blurred note
+   shows where it was (hidden too, so it neither paints nor takes taps);
+   core's own fade brings it back. The drawer rises above the note and
+   lets the veil be its background; its tone carries into core's bottom
+   fades. Only the look changes: the gesture, timing and
+   fade stay core's. */
+body.is-phone.still-full-drawers {
+  --still-drawer-veil: color-mix(in srgb, var(--mobile-sidebar-background) 80%, transparent);
+}
+
+body.is-phone.still-full-drawers :is(.mod-root, .mobile-navbar).is-sliding-sidebar {
+  transform: none !important;
+}
+
+body.is-phone.still-full-drawers .mod-root > :not(.workspace-drawer-backdrop) {
+  transition: filter 120ms ease-out;
+}
+
+body.is-phone.still-full-drawers .mod-root.is-sliding-sidebar > :not(.workspace-drawer-backdrop) {
+  filter: blur(24px);
+}
+
+body.is-phone.still-full-drawers .mod-root.is-sliding-sidebar > .workspace-drawer-backdrop {
+  background-color: var(--still-drawer-veil);
+}
+
+body.is-phone.still-full-drawers .mobile-navbar.is-sliding-sidebar {
+  visibility: hidden;
+  opacity: 0;
+}
+
+body.is-phone.still-full-drawers .workspace-drawer:not(.is-pinned) {
+  --mobile-sidebar-background: var(--still-drawer-veil);
+  z-index: calc(var(--layer-popover) + 2);
+  background-color: transparent;
+}
+
+body.is-phone.still-full-drawers .workspace-drawer:not(.is-pinned) :is(.workspace-drawer-inner, .workspace-drawer-active-tab-container) {
+  background-color: transparent;
+}
+
+/* The view list still opens over the content and needs a solid surface. */
+body.is-phone.still-full-drawers .workspace-drawer:not(.is-pinned) .workspace-drawer-tab-options-list {
+  background-color: var(--background-secondary);
+}
+
+/* The content drifts the last few pixels toward the edge it came from. */
+body.is-phone.still-full-drawers .is-left-sidedock-open .workspace-drawer.mod-primary > .workspace-drawer-inner,
+body.is-phone.still-full-drawers .is-right-sidedock-open .workspace-drawer.mod-secondary > .workspace-drawer-inner {
+  animation: still-drawer-drift 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+body.is-phone.still-full-drawers .workspace-drawer.mod-secondary > .workspace-drawer-inner {
+  --still-drift: -12px;
+}
+
+@keyframes still-drawer-drift {
+  from {
+    translate: var(--still-drift, 12px) 0;
+  }
+}
+
 /* Option: with core's Sliding sidebar, the note moves aside as a card and
    the drawer waits underneath. Core writes the note's offset inline while
    a swipe or close is under way; without that offset (Sliding sidebar off,
@@ -5137,7 +5207,8 @@ body.is-tablet .workspace-drawer:not(.is-pinned) .workspace-drawer-inner {
 /* ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.menu, .suggestion-container, .popover, .notice, .modal, .prompt) {
+  :is(.menu, .suggestion-container, .popover, .notice, .modal, .prompt),
+  .workspace-drawer-inner {
     animation: none !important;
   }
 
@@ -5160,7 +5231,8 @@ body.is-tablet .workspace-drawer:not(.is-pinned) .workspace-drawer-inner {
   body.still-quiet-nav .nav-header .nav-action-button::after,
   body.still-quiet-nav .nav-header .nav-action-button svg,
   .metadata-property-icon,
-  .metadata-add-button {
+  .metadata-add-button,
+  body.is-phone.still-full-drawers .mod-root > * {
     transition: none !important;
   }
 }

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.24.9 · 2026-12-09
+
+### Changed
+- **Full-screen sidebars blur the note on phones.** With Full-screen sidebars on, the note stays in place and blurs under the sidebar instead of sliding away, and the tab bar steps aside until the sidebar closes.
+
+### 中文
+- 优化：开启「手机侧栏全屏」后，手机上滑出侧栏时笔记留在原处、在侧栏下方虚化，不再整页滑走；底栏在侧栏收起前暂时隐藏。
+
 ## 0.24.8 · 2026-12-09
 
 ### Fixed

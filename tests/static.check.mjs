@@ -298,6 +298,7 @@ const isAllowedImportant = (rule, decl) => {
     return true;
   }
   if (selector.includes('.still-push-drawers') && (prop === 'transform' || prop === 'opacity')) return true;
+  if (selector.includes('.still-full-drawers') && selector.includes('.is-sliding-sidebar') && prop === 'transform' && valLower === 'none') return true;
   if (atStack.some(a => a.includes('prefers-reduced-motion')) && (prop === 'animation' || prop === 'transition') && valLower === 'none') return true;
   if (atStack.some(a => /@media\b[\s\S]*\bprint\b/.test(a)) && (prop === 'background' || prop === 'content') && valLower === 'none') return true;
   return false;
@@ -342,7 +343,9 @@ for (const rule of leafRules) {
       willChangeViolations.push(`line ${rule.line}: will-change: ${val}`);
     }
 
-    if (propLower === 'filter' && !rule.selector.includes('.still-pdf-dark')) {
+    // One exception besides PDF dark mode: the note blurs under full-screen phone sidebars.
+    const phoneBlur = rule.selector.includes('body.is-phone.still-full-drawers') && rule.selector.includes('.is-sliding-sidebar') && /^blur\(/.test(valLower);
+    if (propLower === 'filter' && !rule.selector.includes('.still-pdf-dark') && !phoneBlur) {
       filterViolations.push(`line ${rule.line}: ${rule.selector.replace(/\s+/g, ' ').slice(0, 60)}`);
     }
 
