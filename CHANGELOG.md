@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.24.4 · 2026-12-09
+
+### Changed
+- **Markdown marks fade while you edit.** In Live Preview and Source mode, `**`, `*`, `==`, `~~` and inline-code backticks now use the faint text color, like `#`, `>` and `[[` already do, so the words stay in front.
+
+### 中文
+- 优化：实时预览和源码模式下，正在编辑的 `**`、`*`、`==`、`~~` 和行内代码反引号改为淡色，和 `#`、`>`、`[[` 一致，正文更突出。
+
 ## 0.24.3 · 2026-12-06
 
 ### Fixed

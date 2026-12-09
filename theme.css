@@ -1,6 +1,6 @@
 /*
   Still — a quiet, monochrome theme for Obsidian
-  Version 0.24.3 · MIT License · https://github.com/letschips
+  Version 0.24.4 · MIT License · https://github.com/letschips
 
   Inspired by whirl (github.com/whirlchat/whirl, MIT) for its tonal ladder,
   hairlines and motion, and by Baseline (github.com/svnaxis/obsidian-baseline,
@@ -1466,6 +1466,14 @@ body.still-graphite .markdown-source-view.mod-cm6 .cm-line:not(.HyperMD-codebloc
 body.still-link-underline .markdown-source-view.mod-cm6:not(.no-link-underline) .cm-line:not(.HyperMD-codeblock) :is(.cm-link, .cm-url, .cm-hmd-internal-link):not(.cm-formatting):not(:has(.cm-underline)),
 .markdown-source-view.mod-cm6.link-underline .cm-line:not(.HyperMD-codeblock) :is(.cm-link, .cm-url, .cm-hmd-internal-link):not(.cm-formatting):not(:has(.cm-underline)) {
   text-decoration-line: underline;
+}
+/* Markdown marks being edited (** == ` ~~ *) recede to the faint ink core
+   already gives # [[ and >, so the words stay in front. Fences, tag #, list
+   and task markers, math and bare URLs keep their own colors; hidden tokens
+   and inactive quote markers stay transparent. 0,3,1 sits above core's
+   highlight and inline-code ink, level with its hidden-token rules. */
+.markdown-source-view.mod-cm6 :where(.cm-line:not(.HyperMD-codeblock)) span.cm-formatting:not(.cm-formatting-code-block, .cm-formatting-hashtag, .cm-formatting-list, .cm-formatting-task, .cm-formatting-math, .cm-formatting-quote, .cm-url, .hmd-hidden-token, .hidden-token) {
+  color: var(--text-faint);
 }
 
 /* Only the focused editor's current text line gets a wash. Blocks with
