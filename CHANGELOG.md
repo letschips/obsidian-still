@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.24.8 · 2026-12-09
+
+### Fixed
+- **Sidebar peek clears the toggle with the auto-hide ribbon.** When the collapsed left sidebar slides out, its first tab no longer sits under the page header's sidebar button.
+- **Remaining phone hairlines match core.** Menu dividers, outline guides and the lit top edge of dark menus and dialogs are 0.5px on high-density phone screens.
+
+### Changed
+- **`==` marks stay readable on highlights.** While editing, they use half-strength text ink instead of faint text, so they recede without vanishing into the highlight color.
+- **Status bar follows core's text color variable.** A pinned Quiet status bar pill rests in faint text and darkens when the pointer or keyboard focus reaches it.
+
+### 中文
+- 修复：自动隐藏功能区开启时，左侧栏滑出后第一个标签页不再压在页面顶部的侧栏按钮下面。
+- 修复：手机高分屏上，菜单分隔线、大纲层级线和深色菜单、弹窗的顶部高光线也改为 0.5px。
+- 优化：编辑时高亮的 `==` 标记改用半透明正文色，退到后面但不会融进高亮底色。
+- 优化：状态栏改用核心的文字颜色变量；「安静的状态栏」设为始终显示时，胶囊平时淡色，指针移入或键盘聚焦时加深。
+
 ## 0.24.7 · 2026-12-09
 
 ### Changed

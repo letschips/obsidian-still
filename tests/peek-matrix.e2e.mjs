@@ -180,12 +180,18 @@ const code = `(${async function(css) {
 
     doc.body.className = 'mod-macos theme-light is-frameless is-hidden-frameless show-ribbon still-peek-ribbon still-motion-off';
     await pause(50);
+    // The page header's left toggle sits past the parked ribbon, on top of
+    // the peek panel (z-index 12), so the panel's first tab must start past
+    // it or a click on that tab pins the sidebar instead (reported 12-09).
+    // Layout offsets ignore the slide transform: where the panel rests when out.
+    const layoutLeft = el => { let x = 0; for (; el && el !== host; el = el.offsetParent) x += el.offsetLeft; return x; };
     const leftOuterPadAuto = px(view.getComputedStyle(left).paddingLeft);
-    const leftHdrPadAuto = px(view.getComputedStyle(leftHeader).paddingLeft);
+    const leftTabsStartAuto = layoutLeft(leftHeader) + px(view.getComputedStyle(leftHeader).paddingLeft);
+    const toggleLeftEndAuto = layoutLeft(toggleLeft) + toggleLeft.offsetWidth;
     check(
-      '3b. auto-hide ribbon shifts outer peek panel and drops inner toggle slot without double padding',
-      Math.abs(leftOuterPadAuto - ribbonW) < 0.5 && leftHdrPadAuto < frameLeft + 20,
-      {ribbonW, frameLeft, leftOuterPadAuto, leftHdrPadAuto},
+      '3b. auto-hide ribbon shifts the peek panel and its tabs start past the page header toggle',
+      Math.abs(leftOuterPadAuto - ribbonW) < 0.5 && leftTabsStartAuto >= toggleLeftEndAuto - 0.5,
+      {ribbonW, leftOuterPadAuto, leftTabsStartAuto, toggleLeftEndAuto},
     );
 
     // 4. Soft sidebar peek × still-backdrop-window

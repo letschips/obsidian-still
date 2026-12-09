@@ -1,6 +1,6 @@
 /*
   Still — a quiet, monochrome theme for Obsidian
-  Version 0.24.7 · MIT License · https://github.com/letschips
+  Version 0.24.8 · MIT License · https://github.com/letschips
 
   Inspired by whirl (github.com/whirlchat/whirl, MIT) for its tonal ladder,
   hairlines and motion, and by Baseline (github.com/svnaxis/obsidian-baseline,
@@ -1295,8 +1295,8 @@ body.still-compact:not(.is-mobile) {
   --still-quote: var(--background-secondary);
   /* Drop shadows don't read on dark: lift with a lit edge instead. */
   --still-page-shadow: 0 0 0 var(--border-width) rgb(255 255 255 / 0.07), 0 2px 2px -1px rgb(0 0 0 / 0.1), 0 8px 8px -4px rgb(0 0 0 / 0.1), 0 24px 24px -12px rgb(0 0 0 / 0.07);
-  --still-float-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 var(--border-width) rgb(255 255 255 / 0.08), 0 10px 32px rgb(0 0 0 / 0.4);
-  --still-dialog-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 var(--border-width) rgb(255 255 255 / 0.08), 0 24px 72px rgb(0 0 0 / 0.5);
+  --still-float-shadow: inset 0 var(--border-width) 0 rgb(255 255 255 / 0.06), 0 0 0 var(--border-width) rgb(255 255 255 / 0.08), 0 10px 32px rgb(0 0 0 / 0.4);
+  --still-dialog-shadow: inset 0 var(--border-width) 0 rgb(255 255 255 / 0.06), 0 0 0 var(--border-width) rgb(255 255 255 / 0.08), 0 24px 72px rgb(0 0 0 / 0.5);
   /* Core gives dark PDFs a 1px frame here; Still keeps pages unframed. */
   --pdf-shadow: none;
 
@@ -1478,8 +1478,15 @@ body.still-link-underline .markdown-source-view.mod-cm6:not(.no-link-underline) 
    and task markers, math and bare URLs keep their own colors; hidden tokens
    and inactive quote markers stay transparent. 0,3,1 sits above core's
    highlight and inline-code ink, level with its hidden-token rules. */
-.markdown-source-view.mod-cm6 :where(.cm-line:not(.HyperMD-codeblock)) span.cm-formatting:not(.cm-formatting-code-block, .cm-formatting-hashtag, .cm-formatting-list, .cm-formatting-task, .cm-formatting-math, .cm-formatting-quote, .cm-url, .hmd-hidden-token, .hidden-token) {
+.markdown-source-view.mod-cm6 :where(.cm-line:not(.HyperMD-codeblock)) span.cm-formatting:where(:not(.cm-formatting-code-block, .cm-formatting-hashtag, .cm-formatting-list, .cm-formatting-task, .cm-formatting-math, .cm-formatting-quote, .cm-url, .hmd-hidden-token, .hidden-token)) {
   color: var(--text-faint);
+}
+
+/* == sits on the highlight's own wash, where faint ink nearly vanishes.
+   Half the text ink, see-through, recedes as far on any wash as faint ink
+   does on the page. */
+.markdown-source-view.mod-cm6 :where(.cm-line:not(.HyperMD-codeblock)) span.cm-formatting.cm-formatting-highlight:where(:not(.hmd-hidden-token, .hidden-token)) {
+  color: color-mix(in srgb, var(--text-normal) 50%, transparent);
 }
 
 /* Only the focused editor's current text line gets a wash. Blocks with
@@ -1719,15 +1726,15 @@ body:not(.still-header-title):not(.is-mobile) .view-header-title-container:focus
 /* The bar rests in faint ink and wakes to muted when the pointer or focus
    reaches it, so it stays readable without competing with the page. */
 .status-bar {
+  --status-bar-text-color: var(--text-faint);
   border: 0;
-  color: var(--text-faint);
   font-size: var(--font-ui-smaller);
   font-variant-numeric: tabular-nums;
   transition: color var(--still-fast) var(--still-ease-out);
 }
 
 .status-bar:is(:hover, :focus-within) {
-  color: var(--text-muted);
+  --status-bar-text-color: var(--text-muted);
 }
 
 .status-bar-item.mod-clickable:hover {
@@ -2441,7 +2448,7 @@ body:not(.is-mobile) .mod-sidedock .view-content .nav-header {
    heading level, in the outline view only; the branch under the heading the
    pointer is on darkens, so a long outline reads as a tree. */
 body.still-outline-guides .workspace-leaf-content[data-type="outline"] {
-  --nav-indentation-guide-width: 1px;
+  --nav-indentation-guide-width: var(--border-width);
   --nav-indentation-guide-color: var(--still-hairline-strong);
 }
 
@@ -2836,8 +2843,9 @@ body.mod-macos.is-hidden-frameless:not(.is-popout-window):not(.is-mobile) .works
 
 /* The open left panel keeps that toggle's slot free, as an open sidebar
    does: Still's 32px icon plus core's end padding. Core already keeps the
-   right one free, and beside the auto-hide ribbon the tabs start past it. */
-body.mod-macos.is-hidden-frameless:not(.is-fullscreen):not(.is-mobile):not(.still-peek-off):not(.still-peek-ribbon.show-ribbon) .mod-sidedock.mod-left-split.is-sidedock-collapsed[style*="display"] > .workspace-tabs.mod-top-left-space .workspace-tab-header-container {
+   right one free. With the auto-hide ribbon the toggle moves past the
+   ribbon's slot and the panel moves with it, so the slot stays. */
+body.mod-macos.is-hidden-frameless:not(.is-fullscreen):not(.is-mobile):not(.still-peek-off) .mod-sidedock.mod-left-split.is-sidedock-collapsed[style*="display"] > .workspace-tabs.mod-top-left-space .workspace-tab-header-container {
   --still-peek-toggle-pad: calc(32px + var(--size-4-2));
 }
 
@@ -4499,7 +4507,7 @@ body.still-quiet-status:not(.is-mobile) .status-bar {
   background-color: transparent;
   box-shadow: var(--still-float-shadow);
   /* The pill already appears only on approach; it keeps the muted ink. */
-  color: var(--text-muted);
+  --status-bar-text-color: var(--text-muted);
   transition: opacity var(--still-moderate) var(--still-ease-out);
 }
 
@@ -4540,6 +4548,16 @@ body.still-quiet-status:not(.still-status-always):not(.is-mobile) .status-bar:no
 /* A pinned pill needs no invisible hover target around it. */
 body.still-quiet-status.still-status-always:not(.is-mobile) .status-bar::after {
   content: none;
+}
+
+/* A pinned pill is always there, so it rests in faint ink and wakes to
+   muted, as the plain bar does. */
+body.still-quiet-status.still-status-always:not(.is-mobile) .status-bar {
+  transition: color var(--still-fast) var(--still-ease-out);
+}
+
+body.still-quiet-status.still-status-always:not(.is-mobile) .status-bar:not(:hover):not(:focus-within) {
+  --status-bar-text-color: var(--text-faint);
 }
 
 /* ========================================================================== */
@@ -4656,7 +4674,6 @@ body.is-mobile {
   --still-sheet: var(--background-secondary);
   --still-sheet-card: var(--background-primary);
   --menu-divider-color: var(--background-modifier-border);
-  --menu-divider-width: 1px;
 
   /* Menus, prompts and suggestions: opaque, without core's mobile blur. */
   --menu-backdrop-filter: none;
