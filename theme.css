@@ -1,6 +1,6 @@
 /*
   Still — a quiet, monochrome theme for Obsidian
-  Version 0.24.5 · MIT License · https://github.com/letschips
+  Version 0.24.6 · MIT License · https://github.com/letschips
 
   Inspired by whirl (github.com/whirlchat/whirl, MIT) for its tonal ladder,
   hairlines and motion, and by Baseline (github.com/svnaxis/obsidian-baseline,
@@ -1026,8 +1026,11 @@ body {
   --h1-letter-spacing: normal;
   --h2-letter-spacing: normal;
   --h3-letter-spacing: normal;
-  --h1-line-height: var(--line-height-normal);
-  --h2-line-height: var(--line-height-normal);
+  /* Two-line H1/H2 read as one heading, not two paragraphs. Han glyphs
+     need more air than Latin, so not core's 1.2. H3/H4 are body-sized
+     and keep the body line height. */
+  --h1-line-height: 1.35;
+  --h2-line-height: 1.4;
   --h3-line-height: var(--line-height-normal);
   --h4-line-height: var(--line-height-normal);
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.24.6 · 2026-12-09
+
+### Changed
+- **Wrapped headings hold together.** H1 and H2 use a tighter line height (1.35 and 1.4) in Reading View and the editor, so a two-line heading reads as one heading. H3 and H4 keep the body line height.
+
+### 中文
+- 优化：一级、二级标题行高收紧到 1.35 和 1.4（阅读视图和编辑器一致），换成两行的标题读起来是一个整体；三、四级标题保持正文行高。
+
 ## 0.24.5 · 2026-12-09
 
 ### Changed
