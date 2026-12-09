@@ -1,6 +1,6 @@
 /*
   Still — a quiet, monochrome theme for Obsidian
-  Version 0.24.4 · MIT License · https://github.com/letschips
+  Version 0.24.5 · MIT License · https://github.com/letschips
 
   Inspired by whirl (github.com/whirlchat/whirl, MIT) for its tonal ladder,
   hairlines and motion, and by Baseline (github.com/svnaxis/obsidian-baseline,
@@ -1710,11 +1710,18 @@ body:not(.still-header-title):not(.is-mobile) .view-header-title-container:focus
   }
 }
 
+/* The bar rests in faint ink and wakes to muted when the pointer or focus
+   reaches it, so it stays readable without competing with the page. */
 .status-bar {
   border: 0;
-  color: var(--text-muted);
+  color: var(--text-faint);
   font-size: var(--font-ui-smaller);
   font-variant-numeric: tabular-nums;
+  transition: color var(--still-fast) var(--still-ease-out);
+}
+
+.status-bar:is(:hover, :focus-within) {
+  color: var(--text-muted);
 }
 
 .status-bar-item.mod-clickable:hover {
@@ -2395,9 +2402,9 @@ body:not(.is-mobile) .mod-sidedock .view-content .nav-header {
   transition: transform var(--still-moderate) var(--still-glide);
 }
 
+/* Ink stays with core: faint at rest, muted on hover and the active file. */
 .nav-file-tag {
   background-color: transparent;
-  color: var(--text-muted);
 }
 
 .tree-item-flair {
@@ -4485,6 +4492,8 @@ body.still-quiet-status:not(.is-mobile) .status-bar {
   isolation: isolate;
   background-color: transparent;
   box-shadow: var(--still-float-shadow);
+  /* The pill already appears only on approach; it keeps the muted ink. */
+  color: var(--text-muted);
   transition: opacity var(--still-moderate) var(--still-ease-out);
 }
 

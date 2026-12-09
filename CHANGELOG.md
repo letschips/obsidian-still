@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.24.5 · 2026-12-09
+
+### Changed
+- **Status bar rests in faint text.** It turns to secondary text when the pointer or keyboard focus reaches it. The Quiet status bar pill is unchanged.
+- **File extension tags follow core again.** Tags such as PDF and CANVAS in the file explorer are faint at rest and darker on hover or for the active file.
+
+### 中文
+- 优化：状态栏平时使用淡色文字，指针移入或键盘聚焦时变为次要文字色；「安静的状态栏」胶囊不变。
+- 优化：文件列表中 PDF、CANVAS 等扩展名标签恢复核心配色，平时淡色，悬停或当前文件时加深。
+
 ## 0.24.4 · 2026-12-09
 
 ### Changed

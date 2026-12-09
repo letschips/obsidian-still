@@ -32,6 +32,11 @@ const cases = [
   ['Push drawers: 1.15 navbar cover hidden', 'theme-light is-phone is-mobile still-push-drawers', W('<div class="mobile-navbar is-sliding-sidebar"><div class="workspace-drawer-navbar-backdrop" id=t style="opacity:1"></div></div>'), 'opacity', '0'],
   ['Canvas toolbars share one dark tone', 'theme-dark', W('<div class="canvas-card-menu" id=t></div><div class="canvas-control-group" id=u></div>'), 'background-color', 'same'],
   ['Active line skips YAML', 'theme-light still-active-line', W('<div class="markdown-source-view mod-cm6"><div class="cm-editor cm-focused"><div class="cm-line cm-active" id=t><span class="cm-hmd-frontmatter">a: b</span></div></div></div>'), 'background-color', 'rgba(0, 0, 0, 0)'],
+  ['Status bar rests in faint ink', 'theme-light', W('') + '<div class="status-bar" id=t><div class="status-bar-item">12 words</div></div>', 'color', 'rgb(147, 147, 147)'],
+  ['Status bar wakes to muted ink on focus', 'theme-light', W('') + '<div class="status-bar" id=t><div class="status-bar-item mod-clickable" tabindex=0 autofocus>12 words</div></div>', 'color', 'rgb(77, 77, 77)'],
+  ['Quiet status pill keeps muted ink', 'theme-light still-quiet-status still-status-always', W('') + '<div class="status-bar" id=t><div class="status-bar-item">12 words</div></div>', 'color', 'rgb(77, 77, 77)'],
+  ['File extension tag rests in faint ink', 'theme-light', W('<div class="nav-file"><div class="tree-item-self nav-file-title"><div class="nav-file-tag" id=t>PDF</div></div></div>'), 'color', 'rgb(147, 147, 147)'],
+  ['Active file extension tag uses muted ink', 'theme-light', W('<div class="nav-file"><div class="tree-item-self nav-file-title is-active"><div class="nav-file-tag" id=t>PDF</div></div></div>'), 'color', 'rgb(77, 77, 77)'],
   ['Editing line fades ** marks', 'theme-light', W('<div class="markdown-source-view cm-s-obsidian mod-cm6 is-live-preview"><div class="cm-editor cm-focused"><div class="cm-content"><div class="cm-line cm-active"><span class="cm-formatting cm-formatting-strong cm-strong" id=t>**</span><span class="cm-strong">b</span></div></div></div></div>'), 'color', 'rgb(147, 147, 147)'],
   ['Editing line fades inline code backticks', 'theme-light', W('<div class="markdown-source-view cm-s-obsidian mod-cm6 is-live-preview"><div class="cm-editor cm-focused"><div class="cm-content"><div class="cm-line cm-active"><span class="cm-formatting cm-formatting-code cm-inline-code" id=t>`</span><span class="cm-inline-code">x</span></div></div></div></div>'), 'color', 'rgb(147, 147, 147)'],
   ['Editing line fades == marks', 'theme-light', W('<div class="markdown-source-view cm-s-obsidian mod-cm6 is-live-preview"><div class="cm-editor cm-focused"><div class="cm-content"><div class="cm-line cm-active"><span class="cm-formatting cm-formatting-highlight cm-highlight" id=t>==</span><span class="cm-highlight">h</span></div></div></div></div>'), 'color', 'rgb(147, 147, 147)'],
@@ -114,6 +119,9 @@ for (const [name, cls, html, prop, want, target, viewport] of cases) {
   await page.emulateMedia({media: name.startsWith('Print') ? 'print' : 'screen'});
   await page.setContent(`<!doctype html><html><head><style>${app}</style><style>${theme}</style></head><body class="${cls}">${html}</body></html>`);
   const got = await page.evaluate(([prop, target, want]) => {
+    // A case marks the element to focus; settle any transition it starts.
+    const af = document.querySelector('[autofocus]');
+    if (af) { af.focus(); document.getAnimations().forEach(a => a.finish()); }
     if (target === 'body::before') return getComputedStyle(document.body, '::before').getPropertyValue(prop);
     const a = getComputedStyle(document.getElementById('t')).getPropertyValue(prop);
     const u = document.getElementById('u');
