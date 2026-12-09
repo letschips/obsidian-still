@@ -1,6 +1,6 @@
 /*
   Still — a quiet, monochrome theme for Obsidian
-  Version 0.24.6 · MIT License · https://github.com/letschips
+  Version 0.24.7 · MIT License · https://github.com/letschips
 
   Inspired by whirl (github.com/whirlchat/whirl, MIT) for its tonal ladder,
   hairlines and motion, and by Baseline (github.com/svnaxis/obsidian-baseline,
@@ -1047,7 +1047,10 @@ body {
 
   --blockquote-border-thickness: 2px;
   --blockquote-font-style: normal;
-  --hr-thickness: 1px;
+  /* Hairlines follow core's --border-width: 1px, and 0.5px on 2x phones,
+     where core thins its own lines. Focus rings stay 1px. */
+  --hr-thickness: var(--border-width);
+  --table-border-width: var(--border-width);
 
   --callout-padding: 16px;
   --callout-border-width: 0px;
@@ -1212,9 +1215,9 @@ body.still-compact:not(.is-mobile) {
   --still-wash: rgb(0 0 0 / 0.04);
   --still-raised: #ffffff;
   --still-quote: var(--background-secondary);
-  --still-page-shadow: 0 0 0 1px rgb(0 0 0 / 0.05), 0 2px 2px -1px rgb(0 0 0 / 0.07), 0 8px 8px -4px rgb(0 0 0 / 0.05), 0 24px 24px -12px rgb(0 0 0 / 0.035);
-  --still-float-shadow: 0 0 0 1px rgb(0 0 0 / 0.05), 0 2px 4px rgb(0 0 0 / 0.05), 0 12px 24px rgb(0 0 0 / 0.08);
-  --still-dialog-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 24px 64px rgb(0 0 0 / 0.16);
+  --still-page-shadow: 0 0 0 var(--border-width) rgb(0 0 0 / 0.05), 0 2px 2px -1px rgb(0 0 0 / 0.07), 0 8px 8px -4px rgb(0 0 0 / 0.05), 0 24px 24px -12px rgb(0 0 0 / 0.035);
+  --still-float-shadow: 0 0 0 var(--border-width) rgb(0 0 0 / 0.05), 0 2px 4px rgb(0 0 0 / 0.05), 0 12px 24px rgb(0 0 0 / 0.08);
+  --still-dialog-shadow: 0 0 0 var(--border-width) rgb(0 0 0 / 0.06), 0 24px 64px rgb(0 0 0 / 0.16);
 
   /* Tokens hold 4.5:1 and comments 3:1 on every light code ground, the
      deepest being the Sand preset's sidebar tone. */
@@ -1291,9 +1294,9 @@ body.still-compact:not(.is-mobile) {
   --still-raised: var(--still-lift-raised, #262626);
   --still-quote: var(--background-secondary);
   /* Drop shadows don't read on dark: lift with a lit edge instead. */
-  --still-page-shadow: 0 0 0 1px rgb(255 255 255 / 0.07), 0 2px 2px -1px rgb(0 0 0 / 0.1), 0 8px 8px -4px rgb(0 0 0 / 0.1), 0 24px 24px -12px rgb(0 0 0 / 0.07);
-  --still-float-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 1px rgb(255 255 255 / 0.08), 0 10px 32px rgb(0 0 0 / 0.4);
-  --still-dialog-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 72px rgb(0 0 0 / 0.5);
+  --still-page-shadow: 0 0 0 var(--border-width) rgb(255 255 255 / 0.07), 0 2px 2px -1px rgb(0 0 0 / 0.1), 0 8px 8px -4px rgb(0 0 0 / 0.1), 0 24px 24px -12px rgb(0 0 0 / 0.07);
+  --still-float-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 var(--border-width) rgb(255 255 255 / 0.08), 0 10px 32px rgb(0 0 0 / 0.4);
+  --still-dialog-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 var(--border-width) rgb(255 255 255 / 0.08), 0 24px 72px rgb(0 0 0 / 0.5);
   /* Core gives dark PDFs a 1px frame here; Still keeps pages unframed. */
   --pdf-shadow: none;
 
@@ -3111,7 +3114,7 @@ body:not(.is-mobile) :is(.menu-item, .suggestion-container .suggestion-item) {
    Still's notice is light, so the track follows the surface. */
 .theme-light .notice progress[value]::-webkit-progress-bar {
   background-color: var(--background-modifier-hover);
-  box-shadow: inset 0 0 0 1px var(--still-hairline);
+  box-shadow: inset 0 0 0 var(--border-width) var(--still-hairline);
 }
 
 .tooltip {
@@ -3175,7 +3178,7 @@ body:not(.is-mobile) .prompt-results .suggestion-item {
 }
 
 .prompt-instructions {
-  border-top: 1px solid var(--still-hairline);
+  border-top: var(--border-width) solid var(--still-hairline);
   color: var(--text-muted);
 }
 
@@ -3330,7 +3333,7 @@ body:not(.still-motion-off):not(.is-popout-modal):not(.is-mobile) .modal-contain
 }
 
 .markdown-rendered pre {
-  border: 1px solid var(--still-hairline);
+  border: var(--border-width) solid var(--still-hairline);
   border-radius: var(--code-radius);
   padding: 0.9em 1.1em;
 }
@@ -3338,7 +3341,7 @@ body:not(.still-motion-off):not(.is-popout-modal):not(.is-mobile) .modal-contain
 /* Code blocks in the editor get the same hairline frame. Inline code keeps
    none. */
 .cm-s-obsidian div:is(.HyperMD-codeblock-bg, .HyperMD-codeblock-begin-bg, .HyperMD-codeblock-end-bg) {
-  --code-border-width: 1px;
+  --code-border-width: var(--border-width);
   --code-border-color: var(--still-hairline);
 }
 
@@ -3636,7 +3639,7 @@ body.still-quiet-properties .mod-root :is(.markdown-preview-view, .markdown-sour
   --metadata-padding: var(--size-4-1) 0 var(--size-4-3);
   --metadata-label-text-color: var(--text-faint);
   --metadata-input-text-color: var(--text-muted);
-  border-bottom: 1px solid var(--still-hairline);
+  border-bottom: var(--border-width) solid var(--still-hairline);
   margin-block-end: calc(var(--font-text-size) * 1.25);
 }
 
@@ -3926,7 +3929,7 @@ body.is-mobile .mod-root :is(.markdown-preview-view, .markdown-source-view.mod-c
 
 /* Keys: a quiet cap with a hairline frame and a slightly heavier base. */
 :is(.markdown-rendered, .cm-html-embed) kbd {
-  border: 1px solid var(--still-hairline-strong);
+  border: var(--border-width) solid var(--still-hairline-strong);
   border-radius: calc(4px * var(--still-r));
   box-shadow: inset 0 -1px 0 var(--still-hairline-strong);
   background-color: var(--background-primary);
@@ -4003,8 +4006,8 @@ body {
   --bases-cards-radius: var(--still-content-radius);
   --bases-kanban-column-radius: var(--still-content-radius);
   --bases-kanban-card-radius: var(--still-content-radius);
-  --bases-kanban-card-shadow: 0 0 0 1px var(--background-modifier-border);
-  --bases-kanban-card-shadow-hover: 0 0 0 1px var(--background-modifier-border-hover);
+  --bases-kanban-card-shadow: 0 0 0 var(--border-width) var(--background-modifier-border);
+  --bases-kanban-card-shadow-hover: 0 0 0 var(--border-width) var(--background-modifier-border-hover);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -4647,7 +4650,7 @@ body.is-mobile {
      underneath. */
   --raised-background: var(--still-raised);
   --raised-blur: none;
-  --raised-shadow: 0 0 0 1px var(--still-hairline), 0 2px 8px rgb(0 0 0 / 0.06);
+  --raised-shadow: 0 0 0 var(--border-width) var(--still-hairline), 0 2px 8px rgb(0 0 0 / 0.06);
   --raised-mask-display: none;
 
   --still-sheet: var(--background-secondary);
@@ -4664,7 +4667,7 @@ body.is-mobile {
 
 /* Floating keyboard toolbar matches the raised navigation pill's hairline. */
 body.is-mobile.is-floating-nav :is(.mobile-toolbar-options-list, .mobile-toolbar-floating-options) {
-  box-shadow: inset 0 0 0 1px var(--still-hairline);
+  box-shadow: inset 0 0 0 var(--border-width) var(--still-hairline);
 }
 
 /* Touch screens have no hover; skipping core's 100ms tree-row transition
@@ -4691,7 +4694,7 @@ body.is-mobile.theme-dark {
   --tag-background: color-mix(in oklch, var(--color-accent) 10%, transparent);
   --tag-background-hover: color-mix(in oklch, var(--color-accent) 20%, transparent);
   --raised-background: var(--still-raised);
-  --raised-shadow: 0 0 0 1px var(--still-hairline-strong), 0 2px 10px rgb(0 0 0 / 0.28);
+  --raised-shadow: 0 0 0 var(--border-width) var(--still-hairline-strong), 0 2px 10px rgb(0 0 0 / 0.28);
   --modal-background: var(--background-primary);
   --still-sheet: var(--background-primary);
   --still-sheet-card: color-mix(in srgb, var(--background-primary), white 5%);
@@ -4717,7 +4720,7 @@ body.is-mobile.theme-dark.still-black-mobile {
   --setting-items-background: var(--color-base-05);
   --still-sheet-card: var(--color-base-10);
   --touch-background: var(--color-base-10);
-  --tab-switcher-preview-shadow: 0 0 0 1px var(--still-hairline-strong);
+  --tab-switcher-preview-shadow: 0 0 0 var(--border-width) var(--still-hairline-strong);
   --code-background: var(--color-base-10);
   --embed-background: var(--color-base-05);
   --still-quote: var(--color-base-20);
@@ -4943,7 +4946,7 @@ body.is-phone.still-push-drawers:not(.still-full-drawers) .mod-root[style*="tran
 body.is-phone.still-push-drawers:not(.still-full-drawers) .mod-root[style*="translateX"] {
   overflow: hidden;
   border-radius: max(var(--radius-l), var(--safe-area-inset-top));
-  box-shadow: 0 0 0 1px var(--still-hairline), 0 4px 16px rgb(0 0 0 / 0.14);
+  box-shadow: 0 0 0 var(--border-width) var(--still-hairline), 0 4px 16px rgb(0 0 0 / 0.14);
 }
 
 /* 1.14 leaves the sliding note on core's base layer; lift it over the

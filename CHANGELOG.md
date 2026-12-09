@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.24.7 · 2026-12-09
+
+### Changed
+- **Hairlines match core on phones.** On high-density phone screens, code block, table and rule borders, menu and dialog outlines, and the floating toolbar ring are 0.5px, the same as Obsidian's own lines. Desktop and tablet keep 1px.
+
+### 中文
+- 优化：手机高分屏上，代码块、表格、分隔线的边框以及菜单、弹窗、悬浮工具栏的描边改为 0.5px，和 Obsidian 自带的线条一样细；电脑和平板仍为 1px。
+
 ## 0.24.6 · 2026-12-09
 
 ### Changed

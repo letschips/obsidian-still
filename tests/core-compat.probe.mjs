@@ -37,6 +37,14 @@ const cases = [
   ['Editor H1 line takes the heading line height', 'theme-light', W('<div class="markdown-source-view cm-s-obsidian mod-cm6" style="font-size:16px"><div class="cm-editor"><div class="cm-content"><div class="cm-line HyperMD-header HyperMD-header-1" id=t>H</div></div></div></div>'), 'line-height', '32.4px'],
   ['H3 keeps the body line height', 'theme-light', W('<div class="markdown-preview-view markdown-rendered" style="font-size:16px"><div class="markdown-preview-sizer markdown-preview-section"><div><h3 id=t>H</h3></div><div><p id=u>p</p></div></div></div>'), 'line-height', 'same'],
   ['H4 keeps the CJK body line height', 'theme-light still-cjk', W('<div class="markdown-preview-view markdown-rendered" style="font-size:16px"><div class="markdown-preview-sizer markdown-preview-section"><div><h4 id=t>H</h4></div><div><p id=u>p</p></div></div></div>'), 'line-height', 'same'],
+  // Chromium rounds sub-pixel borders up to 1px, so phone hairlines are
+  // checked through the variables; WebKit on iPhone draws them at 0.5px.
+  ['Phone code block hairline is half a pixel', 'theme-light is-mobile is-phone', '<div class="cm-s-obsidian"><div class="HyperMD-codeblock HyperMD-codeblock-bg" id=t>x</div></div>', '--code-border-width', '.5px', undefined, {width: 390, height: 844, dpr: 2}],
+  ['Phone table frame is half a pixel', 'theme-light is-mobile is-phone', '<div id=t></div>', '--table-border-width', '.5px', undefined, {width: 390, height: 844, dpr: 2}],
+  ['Phone rule is half a pixel', 'theme-light is-mobile is-phone', '<div id=t></div>', '--hr-thickness', '.5px', undefined, {width: 390, height: 844, dpr: 2}],
+  ['Phone raised pill ring is half a pixel', 'theme-light is-mobile is-phone', '<div id=t></div>', '--raised-shadow', '0 0 0 .5px rgb(0 0 0 / 0.08), 0 2px 8px rgb(0 0 0 / 0.06)', undefined, {width: 390, height: 844, dpr: 2}],
+  ['Phone menu shadow ring is half a pixel', 'theme-light is-mobile is-phone', '<div id=t></div>', '--still-float-shadow', '0 0 0 .5px rgb(0 0 0 / 0.05), 0 2px 4px rgb(0 0 0 / 0.05), 0 12px 24px rgb(0 0 0 / 0.08)', undefined, {width: 390, height: 844, dpr: 2}],
+  ['Desktop code block keeps a 1px hairline', 'theme-light', W('<div class="markdown-preview-view markdown-rendered"><div class="markdown-preview-sizer markdown-preview-section"><div><pre id=t><code>x</code></pre></div></div></div>'), 'border-top-width', '1px'],
   ['Status bar rests in faint ink', 'theme-light', W('') + '<div class="status-bar" id=t><div class="status-bar-item">12 words</div></div>', 'color', 'rgb(147, 147, 147)'],
   ['Status bar wakes to muted ink on focus', 'theme-light', W('') + '<div class="status-bar" id=t><div class="status-bar-item mod-clickable" tabindex=0 autofocus>12 words</div></div>', 'color', 'rgb(77, 77, 77)'],
   ['Quiet status pill keeps muted ink', 'theme-light still-quiet-status still-status-always', W('') + '<div class="status-bar" id=t><div class="status-bar-item">12 words</div></div>', 'color', 'rgb(77, 77, 77)'],
@@ -119,11 +127,14 @@ if (hasRemUnit) {
 
 const browser = await chromium.launch({executablePath: chrome});
 const page = await browser.newPage();
+// Core thins phone hairlines only on 2x screens (min-resolution: 2dppx).
+const retina = await browser.newPage({deviceScaleFactor: 2});
 for (const [name, cls, html, prop, want, target, viewport] of cases) {
-  await page.setViewportSize(viewport ?? {width: 1280, height: 720});
-  await page.emulateMedia({media: name.startsWith('Print') ? 'print' : 'screen'});
-  await page.setContent(`<!doctype html><html><head><style>${app}</style><style>${theme}</style></head><body class="${cls}">${html}</body></html>`);
-  const got = await page.evaluate(([prop, target, want]) => {
+  const pg = viewport?.dpr ? retina : page;
+  await pg.setViewportSize(viewport ? {width: viewport.width, height: viewport.height} : {width: 1280, height: 720});
+  await pg.emulateMedia({media: name.startsWith('Print') ? 'print' : 'screen'});
+  await pg.setContent(`<!doctype html><html><head><style>${app}</style><style>${theme}</style></head><body class="${cls}">${html}</body></html>`);
+  const got = await pg.evaluate(([prop, target, want]) => {
     // A case marks the element to focus; settle any transition it starts.
     const af = document.querySelector('[autofocus]');
     if (af) { af.focus(); document.getAnimations().forEach(a => a.finish()); }
