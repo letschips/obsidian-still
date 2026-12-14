@@ -1,6 +1,6 @@
 /*
   Still — a quiet, monochrome theme for Obsidian
-  Version 0.24.10 · MIT License · https://github.com/letschips
+  Version 0.24.11 · MIT License · https://github.com/letschips
 
   Inspired by whirl (github.com/whirlchat/whirl, MIT) for its tonal ladder,
   hairlines and motion, and by Baseline (github.com/svnaxis/obsidian-baseline,
@@ -4545,6 +4545,16 @@ body.still-quiet-status:not(.is-mobile) .status-bar::after {
 
 body.still-quiet-status:not(.is-mobile) .status-bar > * {
   white-space: nowrap;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow: hidden;
+}
+
+/* A single long plugin label must fit the pill even when the bar wraps. */
+body.still-quiet-status:not(.is-mobile) .status-bar-item-segment {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 body.still-quiet-status:not(.still-status-always):not(.is-mobile) .status-bar:not(:hover):not(:focus-within) {
@@ -5229,6 +5239,8 @@ body.is-tablet .workspace-drawer:not(.is-pinned) .workspace-drawer-inner {
   body.still-peek-ribbon .mod-sidedock.mod-left-split > .workspace-tabs > .workspace-tab-container,
   body.still-peek-ribbon .mod-sidedock.mod-left-split > .workspace-sidedock-vault-profile,
   .workspace-ribbon,
+  body.still-hide-vault .workspace-sidedock-vault-profile .workspace-drawer-vault-switcher,
+  body.still-hide-vault.still-hide-vault-settings .workspace-drawer-vault-actions .clickable-icon,
   .status-bar,
   .status-bar > *,
   .view-header-title-container,

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.24.11 · 2026-12-14
+
+### Fixed
+- Long plugin labels stay within the Quiet status bar at narrow window widths.
+- The Quiet vault switcher and Settings button respect the system’s reduced-motion preference.
+
+### 中文
+- 修复窄窗口中超长插件文字溢出「安静的状态栏」。
+- 「安静的库切换器」和设置按钮遵循系统的「减弱动态效果」。
+
 ## 0.24.10 · 2026-12-14
 
 ### Fixed
