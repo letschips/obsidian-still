@@ -94,8 +94,11 @@ const code = `(${async function(css) {
         ribbon.classList.toggle('is-collapsed', collapsed);
         const state = collapsed ? 'collapsed' : 'open';
         await pause(400);
+        const restoredPopout = doc.body.classList.contains('is-popout-window');
+        if (restoredPopout) doc.body.classList.remove('is-popout-window');
         const hh = parseFloat(view.getComputedStyle(doc.body).getPropertyValue('--header-height')) || 40;
         check(`${platform} / ${state} / parked corner can reveal the ribbon`, [[2, hh / 2], [4, 4]]);
+        results.at(-1).environment = {restoredPopout, classes: doc.body.className};
         await dbg.sendCommand('CSS.forcePseudoState', {nodeId, forcedPseudoClasses: ['hover']});
         // Before the peek delay ends: the open sidebar has not shifted yet.
         await pause(20);
@@ -122,6 +125,53 @@ const code = `(${async function(css) {
     const tab = root.querySelector('.workspace-tab-header-container').getBoundingClientRect();
     const away = effective(tab.right - 20, tab.top + tab.height / 2);
     results.push({name: 'note header still drags the window when the ribbon is parked', pass: away.state === 'drag', evidence: away});
+    doc.body.classList.replace('mod-linux', 'mod-macos');
+    root.querySelector('.workspace-tab-header-container').prepend(toggle);
+    const probe = doc.createElement('style');
+    probe.textContent = '#still-ribbon-drag .workspace-ribbon:hover { --probe-hover: yes } #still-ribbon-drag .workspace-ribbon:focus-within { --probe-focus-within: yes }';
+    host.append(probe);
+    for (const mode of ['theme-light', 'theme-dark']) {
+      doc.body.classList.replace('theme-light', mode);
+      for (const state of ['hover', 'focus-within']) {
+        await dbg.sendCommand('CSS.forcePseudoState', {nodeId, forcedPseudoClasses: [state]});
+        await pause(400);
+        const strip = root.querySelector('.workspace-tab-header-container-inner');
+        const rect = strip.getBoundingClientRect();
+        const blank = effective(rect.right - 20, rect.top + rect.height / 2);
+        const active = view.getComputedStyle(ribbon).getPropertyValue('--probe-' + state).trim() === 'yes';
+        const pass = active && rect.width > 300 && region(strip) === 'drag' && blank.state === 'drag';
+        results.push({name: `macOS / ${mode} / ${state} keeps empty header draggable`, pass, evidence: {active, blank, region: region(strip)}});
+        check(`macOS / ${mode} / ${state} preserves controls`, [toggle, strip.querySelector('.workspace-tab-header')].map(el => {
+          const box = el.getBoundingClientRect();
+          return [box.left + box.width / 2, box.top + box.height / 2];
+        }));
+      }
+    }
+    await dbg.sendCommand('CSS.forcePseudoState', {nodeId, forcedPseudoClasses: []});
+    doc.body.className = 'mod-macos theme-dark is-frameless is-hidden-frameless show-ribbon still-peek-ribbon';
+    const tabs = root.querySelector('.workspace-tabs');
+    const strip = tabs.querySelector('.workspace-tab-header-container-inner');
+    const firstTab = strip.querySelector('.workspace-tab-header');
+    tabs.classList.add('mod-top-right-space');
+    const rightToggle = doc.createElement('div');
+    rightToggle.className = 'sidebar-toggle-button mod-secondary mod-right';
+    strip.parentElement.append(rightToggle);
+    const headerTop = strip.parentElement.getBoundingClientRect().top;
+    const offsets = [toggle, rightToggle].map(button => button.getBoundingClientRect().top - headerTop);
+    results.push({name: 'macOS / both toggles stay on the native window controls row', pass: offsets.every(offset => Math.abs(offset) < 1), evidence: {offsets}});
+    for (const count of [3, 16]) {
+      while (strip.children.length < count) strip.append(firstTab.cloneNode(true));
+      const boxes = [...strip.children].map(el => el.getBoundingClientRect());
+      const bar = strip.parentElement.getBoundingClientRect();
+      const hits = boxes.map(box => effective(box.left + box.width / 2, bar.top + 18));
+      const gap = Math.min(...boxes.map(box => box.top - bar.top));
+      const pass = gap >= 19 && hits.every(hit => hit.state === 'drag') &&
+        boxes.every(box => box.width > 0 && box.height >= 29 && box.bottom <= bar.bottom);
+      results.push({name: `macOS / both sidebars closed / drag above ${count} tabs`, pass, evidence: {gap, hits}});
+    }
+    tabs.classList.remove('mod-top-right-space');
+    const normalHeight = strip.parentElement.getBoundingClientRect().height;
+    results.push({name: 'macOS / opening a sidebar restores standard header height', pass: normalHeight === parseFloat(view.getComputedStyle(doc.body).getPropertyValue('--header-height')), evidence: {normalHeight}});
     host.remove();
   } catch (error) {
     results.push({name: 'Harness', pass: false, error: String(error)});

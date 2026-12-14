@@ -1,6 +1,6 @@
 /*
   Still — a quiet, monochrome theme for Obsidian
-  Version 0.24.9 · MIT License · https://github.com/letschips
+  Version 0.24.10 · MIT License · https://github.com/letschips
 
   Inspired by whirl (github.com/whirlchat/whirl, MIT) for its tonal ladder,
   hairlines and motion, and by Baseline (github.com/svnaxis/obsidian-baseline,
@@ -2251,6 +2251,19 @@ body.mod-macos.is-hidden-frameless:not(.is-fullscreen):not(.is-mobile) {
   --still-macos-ribbon-pad: 0px;
 }
 
+body.mod-macos.is-hidden-frameless:not(.is-fullscreen, .is-mobile, .is-popout-window) .mod-root .workspace-tabs.mod-top.mod-top-left-space.mod-top-right-space:not(.mod-stacked) > .workspace-tab-header-container {
+  --still-drag-space: 9px;
+  height: calc(var(--header-height) + var(--still-drag-space));
+}
+
+body.mod-macos.is-hidden-frameless:not(.is-fullscreen, .is-mobile, .is-popout-window) .mod-root .workspace-tabs.mod-top.mod-top-left-space.mod-top-right-space:not(.mod-stacked) > .workspace-tab-header-container > .workspace-tab-header-container-inner {
+  margin-top: calc(5px + var(--still-drag-space));
+}
+
+body.mod-macos.is-hidden-frameless:not(.is-fullscreen, .is-mobile, .is-popout-window) .mod-root .workspace-tabs.mod-top.mod-top-left-space.mod-top-right-space:not(.mod-stacked) > .workspace-tab-header-container > :is(.workspace-tab-header-new-tab, .workspace-tab-header-tab-list) {
+  height: var(--header-height);
+}
+
 body.mod-macos.is-hidden-frameless.still-peek-ribbon.show-ribbon:not(.is-fullscreen):not(.is-mobile):not(.is-popout-window) {
   --still-macos-ribbon-pad: var(--ribbon-width);
 }
@@ -2919,7 +2932,7 @@ body.still-peek-ribbon.show-ribbon:not(.is-mobile) .workspace-ribbon.mod-primary
   app-region: no-drag;
 }
 
-body.still-peek-ribbon.show-ribbon:not(.is-mobile) .workspace-ribbon.mod-primary:is(:hover, :focus-within) ~ :is(.mod-left-split, .mod-root) :is(.workspace-tab-header-container, .workspace-tab-header-container-inner, .workspace-tab-header-spacer) {
+body.still-peek-ribbon.show-ribbon:not(.is-mobile) .workspace-ribbon.mod-primary:where(body:not(.mod-macos) *, :has(> .sidebar-toggle-button)):is(:hover, :focus-within) ~ :is(.mod-left-split, .mod-root) :is(.workspace-tab-header-container, .workspace-tab-header-container-inner, .workspace-tab-header-spacer) {
   app-region: no-drag;
 }
 

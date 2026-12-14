@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.24.10 · 2026-12-14
+
+### Fixed
+- **Easier window dragging on macOS.** With both sidebars collapsed in a frameless window, the space above regular tabs grows by 9 px. You can drag the window from the middle even with a full tab strip.
+- **Auto-hide ribbon and sidebar buttons.** Revealing the ribbon on macOS keeps the empty tab bar draggable when the sidebar button lives in the header. Sidebar buttons stay aligned with the icons in the sliding panel.
+
+### 中文
+- macOS 隐藏标题栏且左右侧栏都收起时，普通标签页上方增加 9 px 拖窗空间。标签开满时，也能从顶部正中间拖动窗口。
+- macOS 侧栏按钮位于标签栏时，唤出自动隐藏的功能区后，标签栏空白处仍可拖窗。左右侧栏按钮与悬浮面板的图标保持对齐。
+
 ## 0.24.9 · 2026-12-09
 
 ### Changed
