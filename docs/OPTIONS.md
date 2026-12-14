@@ -19,6 +19,8 @@ Every option needs the [Style Settings](https://github.com/obsidian-community/ob
 | Colors | Page, sidebar, text, secondary text, link, list marker, checkbox, H1–H6 heading, table header text, table header background and text highlight (default + red, orange, yellow, green, blue, purple) colors, for light and dark | Theme palette; links and checkboxes use the accent; headings use the text color, H4 and H6 the secondary text; table headers use the text color on a faint wash; highlights blend with highlight opacity |
 | Colors | Window background: one background behind the whole window, showing through a clear frame (Frame) or through the page too (Whole window); a color per light and dark, with optional CSS backgrounds such as a paper texture drawn over it. On phones and tablets only the color carries over: to the sidebars, and to the page with Whole window | Off; the color defaults to the sidebar color |
 | Colors | Graphite ink: buttons, toggles and links use the text color | Off |
+| Colors | Link hover and Inline code each have light and dark colors. Inline code uses a faint tint of its text color for the background. | Hover follows Links or the theme. Code uses the theme palette. |
+| Colors → Text highlights | Text selection in notes and Search highlight in reading view each have light and dark colors, independent of Default highlight. | Theme palette |
 | Interface | Roundness: scales every corner radius | 1.25 |
 | Interface | Compact interface: a shorter header and tabs, closer rows in the sidebars, menus and settings; reading sizes stay the same. Desktop only | Off |
 | Interface | Flat page: no floating card beside the sidebars | Off |

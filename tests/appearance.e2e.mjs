@@ -6,10 +6,12 @@ const vault=process.argv[2];
 if(!vault)throw Error('Usage: node tests/appearance.e2e.mjs <vault> <report.json> [snippet directory]');
 const candidate=readFileSync(new URL('../theme.css',import.meta.url),'utf8');
 const snippetDirectory=process.argv[4];
-const snippets=snippetDirectory?['still-translucent-window.v2.css','letschips-content.active.css'].map(name=>readFileSync(join(snippetDirectory,name),'utf8')):[];
+const snippets=snippetDirectory?[readFileSync(join(snippetDirectory,'still-translucent-window.v2.css'),'utf8')]:[];
 const code=String.raw`(async()=>{
  const results=[],check=(name,pass,evidence)=>results.push({name,pass,evidence});
  const oldLeaf=app.workspace.activeLeaf;
+ const windows=require('electron').remote.BrowserWindow;
+ const existing=new Set(windows.getAllWindows().map(win=>win.id));
  const leaf=app.workspace.openPopoutLeaf({width:920,height:760});
  let doc,stage='setup';
  try{
@@ -97,6 +99,69 @@ const code=String.raw`(async()=>{
    check(palette+' '+(preset??'default')+' '+backdrop+': ribbon shares the soft peek surface',gradient.startsWith('linear-gradient(to right, '+expected+' '),{expected,gradient});
   }
   ribbon.remove();side.classList.remove('is-sidedock-collapsed','mod-right-split');side.classList.add('mod-left-split');side.style.removeProperty('display');
+  stage='Standalone content';
+  const sample=doc.createElement('div');
+  sample.innerHTML='<a class="internal-link">Link</a><code>Inline</code><span class="search-highlight">Match</span><mark>Highlight</mark><div class="mermaid"></div><div class="table-wrapper"></div>';
+  element('.audit-reading').append(sample);
+  sample.insertAdjacentHTML('beforeend','<a class="internal-link is-unresolved">Missing</a>');
+  const editor=doc.createElement('div');
+  editor.className='markdown-source-view mod-cm6';
+  editor.innerHTML='<div class="cm-editor cm-s-obsidian"><div class="cm-scroller"><div class="cm-content"><div class="cm-line"><span class="cm-inline-code">Inline</span></div><div class="cm-line HyperMD-codeblock"><span class="cm-inline-code">Fenced</span></div></div></div></div>';
+  host.append(editor);
+  const fenced=()=>{const s=style('.HyperMD-codeblock .cm-inline-code');return [s.color,s.backgroundColor,s.padding,s.fontSize]};
+  sample.insertAdjacentHTML('beforeend','<a class="external-link">Web</a><sup class="footnote-ref"><a class="footnote-link">1</a></sup><div class="footnotes"><a class="footnote-backref">Back</a></div><div class="frontmatter">Metadata</div>');
+  for(const palette of ['theme-light','theme-dark']){
+   state(palette,'off','still-backdrop-off');
+   const content=()=>({link:style('.internal-link').color,hover:token('--link-color-hover'),code:style('.audit-reading div > code').color,block:style('pre code').color,selection:view.getComputedStyle(sample,'::selection').backgroundColor,search:color('.search-highlight'),highlight:color('mark')});
+   const original=content(),blockBefore=fenced(),dots=style('.is-unresolved').textDecorationColor;
+   const colors={link:'#123456','link-hover':'#654321','inline-code':'#008877',selection:'#1144aa','search-highlight':'#cc0033',highlight:'#118800'};
+   for(const [key,value] of Object.entries(colors))body.style.setProperty('--still-'+key+'-color',value);
+   const custom=content();
+   const ref=style('.footnote-link'),back=style('.footnote-backref');
+   await Promise.all(sample.getAnimations({subtree:true}).filter(animation=>animation.transitionProperty==='color').map(animation=>animation.finished));
+   check(palette+': footnote links follow custom ink',ref.color===custom.link&&back.color===custom.link,{ref:ref.color,back:back.color});
+   check(palette+': footnote interaction',ref.transitionProperty.includes('background-color')&&back.transitionProperty==='opacity',{ref:ref.transitionProperty,back:back.transitionProperty});
+   body.classList.add('reduce-motion');
+   check(palette+': quiet footnotes',ref.transitionDuration==='0s'&&back.transitionDuration==='0s',{ref:ref.transitionDuration,back:back.transitionDuration});
+   body.classList.remove('reduce-motion');
+   check(palette+': independent link and hover',custom.link==='rgb(18, 52, 86)'&&custom.hover==='rgb(101, 67, 33)',custom);
+   check(palette+': inline code excludes blocks',custom.code==='rgb(0, 136, 119)'&&custom.block===original.block,custom);
+   check(palette+': editor tint excludes fenced tokens',style('.cm-line .cm-inline-code').color===custom.code&&JSON.stringify(fenced())===JSON.stringify(blockBefore),{blockBefore,after:fenced()});
+   check(palette+': missing links keep their dotted ink',style('.is-unresolved').textDecorationColor===dots,{dots,after:style('.is-unresolved').textDecorationColor});
+   check(palette+': independent highlights',alpha(custom.selection)===0.24&&alpha(custom.search)===0.25&&custom.highlight!==original.highlight,custom);
+   for(const key of Object.keys(colors))body.style.removeProperty('--still-'+key+'-color');
+   check(palette+': restores content defaults',JSON.stringify(content())===JSON.stringify(original),original);
+   check(palette+': Dataview follows code without snippets',same(color('.dataview-error'),color('pre')),{error:color('.dataview-error'),code:color('pre')});
+   body.classList.add('is-mobile');
+   body.classList.add('is-phone');
+   check(palette+': phone code inset',style('.audit-reading pre').padding==='14px',{padding:style('.audit-reading pre').padding});
+   body.classList.remove('is-phone');
+   check(palette+': mobile overflow',style('.mermaid').overflowX==='auto'&&style('.table-wrapper').overflowX==='auto',{table:style('.table-wrapper').overflowX});
+  }
+  editor.remove();
+  body.classList.remove('is-mobile');
+  body.style.setProperty('--still-link-color','#123456');
+  stage='Print and reduced motion';
+  const popouts=windows.getAllWindows().filter(win=>!existing.has(win.id));
+  if(popouts.length!==1)throw Error('Cannot identify test window');
+  const debug=popouts[0].webContents.debugger;
+  debug.attach('1.3');
+  try{
+   await debug.sendCommand('Emulation.setEmulatedMedia',{media:'print',features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+   check('Print and reduced motion active',view.matchMedia('print').matches&&view.matchMedia('(prefers-reduced-motion: reduce)').matches,{});
+   check('System quiet footnotes',style('.footnote-link').transitionDuration==='0s'&&style('.footnote-backref').transitionDuration==='0s',{});
+   for(const link of sample.querySelectorAll('a')){
+    const ink=view.getComputedStyle(link);
+    check('Print '+link.className,ink.color===view.getComputedStyle(link.parentElement).color&&ink.textDecorationLine.includes('underline')&&ink.textDecorationColor===ink.color,{ink:ink.color,line:ink.textDecorationLine,underline:ink.textDecorationColor});
+   }
+   check('Printed code wraps',style('pre').whiteSpace==='pre-wrap'&&style('pre code').whiteSpace==='pre-wrap',{});
+   check('Printed code uses paper background',alpha(color('pre'))===0&&alpha(color('pre code'))===0,{block:color('pre'),code:color('pre code')});
+  }finally{
+   await debug.sendCommand('Emulation.setEmulatedMedia',{media:'',features:[]});
+   debug.detach();
+  }
+  body.style.removeProperty('--still-link-color');
+  sample.remove();
   if(snippetStyles.length){
    stage='ANKS snippet integration';snippetStyles.forEach(element=>element.sheet.disabled=false);
    for(const palette of ['theme-light','theme-dark']){
@@ -115,7 +180,7 @@ const code=String.raw`(async()=>{
     state(palette,'mist','still-backdrop-frame','is-translucent');
     check(palette+': glass snippet respects the Frame page',alpha(color('.audit-main-leaf'))===1,{leaf:color('.audit-main-leaf'),page:token('--background-primary')});
     state(palette,'mist','still-backdrop-window','is-translucent');
-    check(palette+': content snippet resolves code background on body',same(color('pre'),token('--code-background')),{code:color('pre'),token:token('--code-background')});
+    check(palette+': code follows the theme background',same(color('pre'),token('--code-background')),{code:color('pre'),token:token('--code-background')});
     element('.audit-tabs').classList.add('mod-stacked');
     check(palette+': glass snippet keeps stacked pages and Bases solid',alpha(color('.audit-main-leaf'))===1&&alpha(color('.bases-tbody'))===1,{leaf:color('.audit-main-leaf'),base:color('.bases-tbody')});
     element('.audit-tabs').classList.remove('mod-stacked');

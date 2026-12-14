@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.24.12 · 2026-12-14
+
+### Changed
+- Content styling now includes independent link, code, selection and highlight colors, plus quieter scrollbars without an extra CSS snippet.
+- Refined footnotes and print styles, and kept inline code styling out of fenced code blocks.
+
+### 中文
+- 链接、行内代码、选区与高亮颜色可独立设置，正文滚动条样式不再依赖额外片段。
+- 打磨脚注和打印样式，行内代码配色不影响围栏代码块。
+
 ## 0.24.11 · 2026-12-14
 
 ### Fixed

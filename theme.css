@@ -1,6 +1,6 @@
 /*
   Still — a quiet, monochrome theme for Obsidian
-  Version 0.24.11 · MIT License · https://github.com/letschips
+  Version 0.24.12 · MIT License · https://github.com/letschips
 
   Inspired by whirl (github.com/whirlchat/whirl, MIT) for its tonal ladder,
   hairlines and motion, and by Baseline (github.com/svnaxis/obsidian-baseline,
@@ -353,6 +353,32 @@ settings:
     default-light: '#'
     default-dark: '#'
   -
+    id: still-link-hover-color
+    title: Link hover
+    title.zh: 链接悬停
+    title.zh-TW: 連結懸停
+    description: Applies to note and web links. Leave unset to follow the link color or theme.
+    description.zh: 用于笔记链接和网页链接。留空时跟随链接颜色或主题。
+    description.zh-TW: 用於筆記連結和網頁連結。留空時跟隨連結顏色或主題。
+    type: variable-themed-color
+    format: hex
+    opacity: false
+    default-light: '#'
+    default-dark: '#'
+  -
+    id: still-inline-code-color
+    title: Inline code
+    title.zh: 行内代码
+    title.zh-TW: 行內程式碼
+    description: Tints the text and its background without changing code blocks.
+    description.zh: 同时调整行内代码的文字和浅底色，代码块保持原样。
+    description.zh-TW: 同時調整行內程式碼的文字和淺底色，程式碼塊保持原樣。
+    type: variable-themed-color
+    format: hex
+    opacity: false
+    default-light: '#'
+    default-dark: '#'
+  -
     id: still-list-marker-color
     title: List markers
     title.zh: 列表符号
@@ -490,6 +516,32 @@ settings:
     description: Base color for ==text==, blended with the highlight opacity so it works with Stronger text highlight.
     description.zh: 用于 ==文字== 的高亮底色，自动按高亮透明度混合，可与「加深文字高亮」联动。
     description.zh-TW: 用於 ==文字== 的高亮底色，自動按高亮透明度混合，可與「加深文字高亮」聯動。
+    type: variable-themed-color
+    format: hex
+    opacity: false
+    default-light: '#'
+    default-dark: '#'
+  -
+    id: still-selection-color
+    title: Text selection
+    title.zh: 文字选区
+    title.zh-TW: 文字選區
+    description: Tints selected text in reading and editing views at 24% opacity.
+    description.zh: 阅读和编辑视图中选中文字的底色，透明度为 24%。
+    description.zh-TW: 閱讀和編輯檢視中選中文字的底色，透明度為 24%。
+    type: variable-themed-color
+    format: hex
+    opacity: false
+    default-light: '#'
+    default-dark: '#'
+  -
+    id: still-search-highlight-color
+    title: Search highlight
+    title.zh: 搜索高亮
+    title.zh-TW: 搜尋高亮
+    description: Tints search matches in reading view at 25% opacity.
+    description.zh: 阅读视图中搜索匹配项的底色，透明度为 25%。
+    description.zh-TW: 閱讀檢視中搜尋匹配項的底色，透明度為 25%。
     type: variable-themed-color
     format: hex
     opacity: false
@@ -1323,9 +1375,9 @@ body {
   --divider-color-hover: var(--still-hairline-strong);
 
   --link-color: var(--still-link-color, var(--text-accent));
-  --link-color-hover: var(--still-link-color, var(--text-accent-hover));
+  --link-color-hover: var(--still-link-hover-color, var(--still-link-color, var(--text-accent-hover)));
   --link-external-color: var(--still-link-color, var(--text-accent));
-  --link-external-color-hover: var(--still-link-color, var(--text-accent-hover));
+  --link-external-color-hover: var(--link-color-hover);
 
   --icon-color: var(--text-muted);
   --icon-color-hover: var(--text-normal);
@@ -1405,6 +1457,85 @@ body {
 /* ========================================================================== */
 /* 5. Typography                                                              */
 /* ========================================================================== */
+
+body:not(.is-mobile) :where(
+  .workspace-leaf-content[data-type="markdown"] .view-content,
+  .markdown-source-view.mod-cm6 .cm-scroller, .markdown-preview-view,
+  .nav-files-container, .modal-container .vertical-tab-header,
+  .modal-container .vertical-tab-content, .modal-container .vertical-tab-content-container
+) {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+body:not(.is-mobile) :where(
+  .workspace-leaf-content[data-type="markdown"] .view-content,
+  .markdown-source-view.mod-cm6 .cm-scroller, .markdown-preview-view,
+  .nav-files-container, .modal-container .vertical-tab-header,
+  .modal-container .vertical-tab-content, .modal-container .vertical-tab-content-container
+):hover {
+  scrollbar-color: color-mix(in srgb, var(--text-muted) 28%, transparent) transparent;
+}
+
+body:not(.is-mobile) :where(.markdown-rendered pre, .markdown-rendered pre > code,
+  .markdown-source-view .HyperMD-codeblock, .markdown-rendered .mermaid,
+  .markdown-rendered table, .markdown-rendered .table-wrapper) {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text-muted) 30%, transparent) transparent;
+}
+
+@container style(--still-link-color) {
+  body:not(.still-graphite, .still-preset-accent)
+    :where(.markdown-preview-view a:not(.tag), .markdown-source-view.mod-cm6 :is(.cm-hmd-internal-link, .cm-link)) {
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  }
+}
+
+body.theme-dark {
+  --still-inline-code-opacity: 12%;
+}
+
+@container style(--still-inline-code-color) {
+  /* A fenced language can itself emit inline-code tokens. Leave its line box alone. */
+  body :is(.markdown-preview-view code:not(pre *),
+    .markdown-source-view.mod-cm6 .cm-inline-code:not(:where(.HyperMD-codeblock *))) {
+    color: var(--still-inline-code-color);
+    background-color: color-mix(in srgb, var(--still-inline-code-color) var(--still-inline-code-opacity, 8%), transparent);
+    padding: 2px 6px;
+    font-size: 0.9em;
+  }
+}
+
+@container style(--still-selection-color) {
+  body :is(.markdown-preview-view, .markdown-source-view) {
+    --text-selection: color-mix(in srgb, var(--still-selection-color) 24%, transparent);
+  }
+
+  body :is(.markdown-preview-view, .markdown-source-view) ::selection {
+    background-color: var(--text-selection);
+  }
+}
+
+@container style(--still-search-highlight-color) {
+  body .markdown-preview-view .search-highlight {
+    background-color: color-mix(in srgb, var(--still-search-highlight-color) 25%, transparent);
+    border-radius: 2px;
+  }
+}
+
+@container style(--still-highlight-color) {
+  body .markdown-preview-view mark {
+    color: inherit;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+}
+
+.markdown-preview-view a:focus-visible {
+  outline: 2px solid var(--still-link-color, var(--interactive-accent));
+  outline-offset: 2px;
+  border-radius: var(--radius-s);
+}
 
 /* Quieter glyphs: back and forward arrows read as chevrons, and the pencil
    and closed folder lose their extra stroke. */
@@ -3360,6 +3491,55 @@ body:not(.still-motion-off):not(.is-popout-modal):not(.is-mobile) .modal-contain
   padding: 0.9em 1.1em;
 }
 
+.markdown-preview-view pre {
+  overflow-x: auto;
+  margin-block: 1.6em;
+  padding: 14px 18px;
+  background: var(--code-background);
+}
+
+.markdown-preview-view pre code {
+  background: transparent;
+  padding: 0;
+  font-size: var(--code-size);
+  color: inherit;
+}
+
+@media screen {
+  .markdown-preview-view pre {
+    white-space: pre;
+  }
+}
+
+.block-language-dataview pre,
+.dataview-error {
+  background: var(--code-background);
+  color: var(--text-normal);
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-radius: var(--code-radius);
+}
+
+body.is-mobile .markdown-preview-view pre {
+  padding: 14px;
+}
+
+body.is-mobile .markdown-preview-view :is(.table-container, .table-wrapper) {
+  overflow-x: auto;
+}
+
+.markdown-preview-view .mermaid {
+  background: transparent;
+  border-radius: var(--still-content-radius);
+  padding: 16px;
+  text-align: center;
+  overflow-x: auto;
+}
+
+.markdown-preview-view .mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+
 /* Code blocks in the editor get the same hairline frame. Inline code keeps
    none. */
 .cm-s-obsidian div:is(.HyperMD-codeblock-bg, .HyperMD-codeblock-begin-bg, .HyperMD-codeblock-end-bg) {
@@ -3949,6 +4129,54 @@ body.is-mobile .mod-root :is(.markdown-preview-view, .markdown-source-view.mod-c
   font-variant-numeric: tabular-nums;
 }
 
+.markdown-preview-view .footnotes {
+  border-top: var(--border-width) solid var(--background-modifier-border);
+  margin-block-start: 36px;
+  padding-top: 2em;
+  font-size: 0.85em;
+}
+
+.markdown-preview-view .footnotes > hr {
+  display: none;
+}
+
+.markdown-preview-view .footnote-ref a {
+  color: var(--link-color);
+  font-weight: 600;
+  text-decoration: none;
+  padding: 0 3px;
+  border-radius: 3px;
+  transition: background-color var(--still-fast) var(--still-ease-out),
+    color var(--still-fast) var(--still-ease-out);
+}
+
+.markdown-preview-view .footnote-ref a:hover {
+  background: var(--link-color);
+  color: var(--background-primary);
+}
+
+.markdown-preview-view .footnote-backref {
+  color: var(--link-color);
+  text-decoration: none;
+  opacity: 0.6;
+  transition: opacity var(--still-fast) var(--still-ease-out);
+}
+
+.markdown-preview-view .footnote-backref:hover {
+  color: var(--link-color-hover);
+  opacity: 1;
+}
+
+.markdown-preview-view .frontmatter {
+  background: var(--background-secondary);
+  border-radius: var(--radius-m);
+  padding: 16px 20px;
+  font-size: 0.85em;
+  color: var(--text-muted);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 2px 4px rgb(0 0 0 / 4%);
+  border: var(--border-width) solid var(--background-modifier-border);
+}
+
 /* Keys: a quiet cap with a hairline frame and a slightly heavier base. */
 :is(.markdown-rendered, .cm-html-embed) kbd {
   border: var(--border-width) solid var(--still-hairline-strong);
@@ -3958,6 +4186,18 @@ body.is-mobile .mod-root :is(.markdown-preview-view, .markdown-source-view.mod-c
   padding: 0.05em 0.4em 0.1em;
   font-size: 0.85em;
   white-space: nowrap;
+}
+
+.markdown-preview-view kbd {
+  display: inline-block;
+  padding: 3px 8px;
+  font-size: 0.8em;
+  line-height: 1.2;
+  color: var(--text-normal);
+  background: var(--background-secondary);
+  border-radius: var(--radius-s);
+  border-bottom-width: 2px;
+  vertical-align: middle;
 }
 
 /* Canvas: cards take Still's hairline and reading radius, the dot grid
@@ -4383,9 +4623,9 @@ body.still-graphite {
   --text-accent: var(--text-normal);
   --text-accent-hover: var(--text-muted);
   --link-color: var(--still-link-color, var(--text-normal));
-  --link-color-hover: var(--still-link-color, var(--text-normal));
+  --link-color-hover: var(--still-link-hover-color, var(--still-link-color, var(--text-normal)));
   --link-external-color: var(--still-link-color, var(--text-normal));
-  --link-external-color-hover: var(--still-link-color, var(--text-normal));
+  --link-external-color-hover: var(--link-color-hover);
   --link-decoration: underline;
   --link-external-decoration: underline;
   --nav-item-background-selected: var(--background-modifier-active-hover);
@@ -5133,7 +5373,7 @@ body.is-phone {
   --file-margins-x: 16px;
 }
 
-body.is-phone .markdown-rendered pre {
+body.is-phone .markdown-rendered:where(:not(.markdown-preview-view)) pre {
   padding: 0.8em 0.9em;
 }
 
@@ -5229,7 +5469,18 @@ body.is-tablet .workspace-drawer:not(.is-pinned) .workspace-drawer-inner {
 /* 16. Reduced motion & print                                                 */
 /* ========================================================================== */
 
+body.reduce-motion :is(.markdown-preview-view, .markdown-source-view.mod-cm6)
+  :is(a, img, blockquote, .collapse-indicator) {
+  transition: none;
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  :is(.markdown-preview-view, .markdown-source-view.mod-cm6) :is(a, img, blockquote, .collapse-indicator) {
+    transition: none !important;
+    animation: none !important;
+  }
+
   :is(.menu, .suggestion-container, .popover, .notice, .modal, .prompt),
   .workspace-drawer-inner {
     animation: none !important;
@@ -5266,6 +5517,12 @@ body.is-tablet .workspace-drawer:not(.is-pinned) .workspace-drawer-inner {
    mode; Still keeps headings with what follows, keeps figures and rows
    whole, and wraps code that would run past the paper edge. */
 @media print {
+  body :is(.markdown-rendered, .markdown-preview-view) :is(a, a.internal-link, a.external-link, a.footnote-link, a.footnote-backref),
+  body .markdown-rendered a.internal-link.is-unresolved {
+    color: inherit;
+    text-decoration: underline;
+  }
+
   .callout,
   .markdown-rendered :is(img, svg, figure, .image-embed, .mermaid, tr) {
     break-inside: avoid;
@@ -5282,8 +5539,14 @@ body.is-tablet .workspace-drawer:not(.is-pinned) .workspace-drawer-inner {
 
   .markdown-rendered pre,
   .markdown-rendered pre > code {
+    background: transparent;
+    color: inherit;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+  }
+
+  .markdown-rendered pre .token {
+    color: inherit;
   }
 
   .markdown-rendered :is(.collapse-indicator, .copy-code-button, .callout-fold),
