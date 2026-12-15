@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.25.1 · 2026-12-15
+
+### Fixed
+- Tabs on macOS stay level with the window controls when both sidebars are closed, instead of dropping 9 px. A drag gap at both ends of the tab bar still lets you move the window when it is full of tabs.
+
+### 中文
+- macOS 上左右侧栏都收起时，标签与窗口按钮保持同一高度，不再下移 9 px。标签栏两端留出拖窗空白，标签开满时也能拖动窗口。
+
 ## 0.25.0 · 2026-12-15
 
 ### Added

@@ -1,6 +1,6 @@
 /*
   Still — a quiet, monochrome theme for Obsidian
-  Version 0.25.0 · MIT License · https://github.com/letschips
+  Version 0.25.1 · MIT License · https://github.com/letschips
 
   Inspired by whirl (github.com/whirlchat/whirl, MIT) for its tonal ladder,
   hairlines and motion, and by Baseline (github.com/svnaxis/obsidian-baseline,
@@ -2466,17 +2466,12 @@ body.mod-macos.is-hidden-frameless:not(.is-fullscreen):not(.is-mobile) {
   --still-macos-ribbon-pad: 0px;
 }
 
-body.mod-macos.is-hidden-frameless:not(.is-fullscreen, .is-mobile, .is-popout-window) .mod-root .workspace-tabs.mod-top.mod-top-left-space.mod-top-right-space:not(.mod-stacked) > .workspace-tab-header-container {
-  --still-drag-space: 9px;
-  height: calc(var(--header-height) + var(--still-drag-space));
-}
-
+/* With both sidebars closed the tab strip is the window's only title bar.
+   The tabs stay on the window controls' row; a drag gap held at both ends
+   of the strip, equal so the tabs stay centered, keeps the window movable
+   when the strip is full (the tabs narrow first). */
 body.mod-macos.is-hidden-frameless:not(.is-fullscreen, .is-mobile, .is-popout-window) .mod-root .workspace-tabs.mod-top.mod-top-left-space.mod-top-right-space:not(.mod-stacked) > .workspace-tab-header-container > .workspace-tab-header-container-inner {
-  margin-top: calc(5px + var(--still-drag-space));
-}
-
-body.mod-macos.is-hidden-frameless:not(.is-fullscreen, .is-mobile, .is-popout-window) .mod-root .workspace-tabs.mod-top.mod-top-left-space.mod-top-right-space:not(.mod-stacked) > .workspace-tab-header-container > :is(.workspace-tab-header-new-tab, .workspace-tab-header-tab-list) {
-  height: var(--header-height);
+  padding-inline: calc(6px + 32px);
 }
 
 body.mod-macos.is-hidden-frameless.still-peek-ribbon.show-ribbon:not(.is-fullscreen):not(.is-mobile):not(.is-popout-window) {

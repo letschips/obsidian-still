@@ -159,19 +159,25 @@ const code = `(${async function(css) {
     const headerTop = strip.parentElement.getBoundingClientRect().top;
     const offsets = [toggle, rightToggle].map(button => button.getBoundingClientRect().top - headerTop);
     results.push({name: 'macOS / both toggles stay on the native window controls row', pass: offsets.every(offset => Math.abs(offset) < 1), evidence: {offsets}});
+    // Both sidebars closed: tabs stay on the window controls' row (same
+    // height and offset as with a sidebar open) and a full strip still keeps
+    // an equal drag gap at both ends.
+    const headerHeight = parseFloat(view.getComputedStyle(doc.body).getPropertyValue('--header-height'));
+    const closedRow = {height: strip.parentElement.getBoundingClientRect().height, top: firstTab.getBoundingClientRect().top - headerTop};
     for (const count of [3, 16]) {
       while (strip.children.length < count) strip.append(firstTab.cloneNode(true));
+      await pause(400); // tabs narrow with a transition
       const boxes = [...strip.children].map(el => el.getBoundingClientRect());
-      const bar = strip.parentElement.getBoundingClientRect();
-      const hits = boxes.map(box => effective(box.left + box.width / 2, bar.top + 18));
-      const gap = Math.min(...boxes.map(box => box.top - bar.top));
-      const pass = gap >= 19 && hits.every(hit => hit.state === 'drag') &&
-        boxes.every(box => box.width > 0 && box.height >= 29 && box.bottom <= bar.bottom);
-      results.push({name: `macOS / both sidebars closed / drag above ${count} tabs`, pass, evidence: {gap, hits}});
+      const bar = strip.getBoundingClientRect();
+      const gaps = [boxes[0].left - bar.left, bar.right - boxes.at(-1).right];
+      const hits = [effective(bar.left + 20, bar.top + bar.height / 2), effective(bar.right - 20, bar.top + bar.height / 2)];
+      const pass = gaps.every(gap => gap >= 32) && hits.every(hit => hit.state === 'drag') &&
+        boxes.every(box => box.width > 0 && box.height >= 29 && box.right <= bar.right);
+      results.push({name: `macOS / both sidebars closed / drag gap beside ${count} tabs`, pass, evidence: {gaps, hits}});
     }
     tabs.classList.remove('mod-top-right-space');
-    const normalHeight = strip.parentElement.getBoundingClientRect().height;
-    results.push({name: 'macOS / opening a sidebar restores standard header height', pass: normalHeight === parseFloat(view.getComputedStyle(doc.body).getPropertyValue('--header-height')), evidence: {normalHeight}});
+    const openRow = {height: strip.parentElement.getBoundingClientRect().height, top: firstTab.getBoundingClientRect().top - strip.parentElement.getBoundingClientRect().top};
+    results.push({name: 'macOS / tabs keep one row height with sidebars open or closed', pass: closedRow.height === headerHeight && openRow.height === headerHeight && Math.abs(closedRow.top - openRow.top) < 0.5, evidence: {closedRow, openRow, headerHeight}});
     host.remove();
   } catch (error) {
     results.push({name: 'Harness', pass: false, error: String(error)});
