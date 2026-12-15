@@ -61,7 +61,7 @@ const code=String.raw`(async()=>{
    check('Default dark: secondary and faint text stay #ababab and #7a7a7a',k.muted==='rgb(171, 171, 171)'&&k.faint==='rgb(122, 122, 122)',k);
    const graphite=body.classList.contains('still-graphite'),accentOn=body.classList.contains('still-preset-accent');body.classList.remove('still-graphite','still-preset-accent');
    try{
-    for(const palette of ['theme-light','theme-dark'])for(const name of ['paper','mist','sand','sage','graphite','night']){
+    for(const palette of ['theme-light','theme-dark'])for(const name of ['paper','mist','sand','sage','graphite','night','christmas','snowfall','gingerbread']){
      stage=palette+' '+name+' inks';set(palette,'still-preset-off','still-backdrop-off');const base=inks();
      set(palette,'still-preset-'+name,'still-backdrop-off');k=inks();
      const faintMin=palette==='theme-light'?2.9:3.7;
@@ -118,7 +118,7 @@ const code=String.raw`(async()=>{
      const deviation=Math.sqrt(values.reduce((sum,value)=>sum+(value-mean)**2,0)/values.length);
      check('Frosted '+mode+': subtle texture keeps the base tone',Math.abs(mean-base)<=3&&deviation>=1.4&&deviation<=2.5,{base,mean,deviation});
     }
-    for(const palette of ['theme-light','theme-dark'])for(const name of ['paper','mist','sand','sage','graphite','night']){
+    for(const palette of ['theme-light','theme-dark'])for(const name of ['paper','mist','sand','sage','graphite','night','christmas','snowfall','gingerbread']){
      const smooth=texture('still-texture-smooth',palette,'still-preset-'+name,'still-backdrop-window');
      const frost=texture('still-texture-frosted',palette,'still-preset-'+name,'still-backdrop-window');
      const mottled=texture('still-texture-mottled',palette,'still-preset-'+name,'still-backdrop-window');

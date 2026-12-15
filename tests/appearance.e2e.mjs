@@ -47,7 +47,8 @@ const code=String.raw`(async()=>{
   };
   for(const palette of ['theme-light','theme-dark']){
    stage=palette+' whole-window blocks';
-   for(const preset of ['paper','mist','sand','sage','graphite','night',null]){
+   const winter=['christmas','snowfall','gingerbread'];
+   for(const preset of ['paper','mist','sand','sage','graphite','night',...winter,null]){
     state(palette,preset,'still-backdrop-window');
     if(!preset)body.style.setProperty('--still-backdrop-color','#d6e2e8');
     const surfaces={quote:color('blockquote'),embed:color('.markdown-embed'),code:color('pre')};
@@ -65,7 +66,19 @@ const code=String.raw`(async()=>{
    state(palette,null,'still-backdrop-off','still-preset-accent');
    const noPreset={accent:color('.audit-accent'),link:style('.audit-link').color};
    check(palette+': Preset accent with no palette class preserves Appearance',same(original.accent,noPreset.accent)&&same(original.link,noPreset.link),{original,noPreset});
-   for(const preset of ['paper','sand','sage','night']){
+   for(const preset of winter){
+    state(palette,preset,'still-backdrop-off');
+    check(palette+' '+preset+': accent stays optional',same(color('.audit-accent'),original.accent),{original});
+    state(palette,preset,'still-backdrop-off','still-preset-accent');
+    const accent=color('.audit-accent'),link=style('.audit-link').color;
+    check(palette+' '+preset+': preset colors reach buttons and links',alpha(accent)===1&&same(accent,token('--still-p-accent'))&&same(link,token('--still-p-link')),{accent,link});
+    for(const texture of ['frosted','mottled']){
+     state(palette,preset,'still-backdrop-window','still-texture-'+texture);
+     const image=view.getComputedStyle(body,'::before').backgroundImage;
+     check(palette+' '+preset+': '+texture+' layers grain over gradient',image.includes('url(')&&image.includes('gradient('),{layers:image.length});
+    }
+   }
+   for(const preset of ['paper','sand','sage','night',...winter]){
     state(palette,preset,'still-backdrop-off');
     if(palette==='theme-light')check(preset+': light floating layers inherit the palette',color('.audit-menu')!=='rgb(255, 255, 255)'&&alpha(color('.audit-menu'))===1,{menu:color('.audit-menu'),page:token('--background-primary')});
    }

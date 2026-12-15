@@ -1,6 +1,6 @@
 /*
   Still — a quiet, monochrome theme for Obsidian
-  Version 0.24.12 · MIT License · https://github.com/letschips
+  Version 0.25.0 · MIT License · https://github.com/letschips
 
   Inspired by whirl (github.com/whirlchat/whirl, MIT) for its tonal ladder,
   hairlines and motion, and by Baseline (github.com/svnaxis/obsidian-baseline,
@@ -211,6 +211,15 @@ settings:
       -
         label: Night · 夜航
         value: still-preset-night
+      -
+        label: Christmas Eve · 平安夜
+        value: still-preset-christmas
+      -
+        label: Snowfall · 初雪
+        value: still-preset-snowfall
+      -
+        label: Gingerbread · 姜饼屋
+        value: still-preset-gingerbread
   -
     id: still-preset-accent
     title: Preset accent
@@ -2062,7 +2071,7 @@ body.still-backdrop-window:not(.is-mobile):not(.still-flat-page) .workspace:is(.
    preset's own hue. --still-p-accent fills (4.5:1 under its label),
    --still-p-link is the same hue as text (4.5:1 on page and sidebar).
    Graphite ink still wins. */
-body.still-preset-accent:is(.still-preset-paper, .still-preset-mist, .still-preset-sand, .still-preset-sage, .still-preset-graphite, .still-preset-night):not(.still-graphite) {
+body.still-preset-accent:is(.still-preset-paper, .still-preset-mist, .still-preset-sand, .still-preset-sage, .still-preset-graphite, .still-preset-night, .still-preset-christmas, .still-preset-snowfall, .still-preset-gingerbread):not(.still-graphite) {
   --color-accent: var(--still-p-accent);
   --color-accent-1: var(--still-p-accent);
   --color-accent-2: color-mix(in srgb, var(--still-p-accent) 85%, var(--text-normal));
@@ -2073,11 +2082,11 @@ body.still-preset-accent:is(.still-preset-paper, .still-preset-mist, .still-pres
 }
 
 /* Dark accents are light enough to carry the page color as their label. */
-body.theme-dark.still-preset-accent:is(.still-preset-paper, .still-preset-mist, .still-preset-sand, .still-preset-sage, .still-preset-graphite, .still-preset-night):not(.still-graphite) {
+body.theme-dark.still-preset-accent:is(.still-preset-paper, .still-preset-mist, .still-preset-sand, .still-preset-sage, .still-preset-graphite, .still-preset-night, .still-preset-christmas, .still-preset-snowfall, .still-preset-gingerbread):not(.still-graphite) {
   --text-on-accent: var(--still-p-page);
 }
 
-body.theme-light:is(.still-preset-paper, .still-preset-mist, .still-preset-sand, .still-preset-sage, .still-preset-graphite, .still-preset-night) {
+body.theme-light:is(.still-preset-paper, .still-preset-mist, .still-preset-sand, .still-preset-sage, .still-preset-graphite, .still-preset-night, .still-preset-christmas, .still-preset-snowfall, .still-preset-gingerbread) {
   --still-raised: color-mix(in srgb, var(--still-p-page) 75%, #ffffff);
 }
 
@@ -2231,6 +2240,81 @@ body.theme-dark.still-preset-night {
   --still-p-css: linear-gradient(180deg, #1e293a 0%, #131c2a 100%);
 }
 
+/* Christmas Eve: pine and cranberry by day; pine night and candlelight after dark. */
+body.theme-light.still-preset-christmas {
+  --still-p-ground: #dfe8de;
+  --still-p-page: #fbfaf4;
+  --still-p-sidebar: #dfe8de;
+  --still-p-text: #1b2a22;
+  --still-p-muted: #3a4840;
+  --still-p-faint: #74837a;
+  --still-p-accent: #9a3242;
+  --still-p-link: #8c2c3b;
+  --still-p-css: radial-gradient(110% 80% at 100% 0%, #f3efe2 0%, #e4ebe1 45%, #d5e0d4 100%);
+}
+
+body.theme-dark.still-preset-christmas {
+  --still-p-ground: #152a22;
+  --still-p-page: #10201a;
+  --still-p-sidebar: #152a22;
+  --still-p-text: #ebe5d3;
+  --still-p-muted: #b3c0b4;
+  --still-p-faint: #7f9087;
+  --still-p-accent: #d6ae62;
+  --still-p-link: #dfba74;
+  --still-p-css: radial-gradient(120% 90% at 100% 0%, #2e3b26 0%, #183026 40%, #0d1c17 100%);
+}
+
+/* Snowfall: fresh snow, a cool blue-grey under a moonlit fall. */
+body.theme-light.still-preset-snowfall {
+  --still-p-ground: #e2eaf1;
+  --still-p-page: #fbfcfe;
+  --still-p-sidebar: #e2eaf1;
+  --still-p-text: #1a2733;
+  --still-p-muted: #394956;
+  --still-p-faint: #768694;
+  --still-p-accent: #2c6489;
+  --still-p-link: #295c7f;
+  --still-p-css: linear-gradient(180deg, #f3f6f9 0%, #e3eaf1 55%, #d6e1ea 100%);
+}
+
+body.theme-dark.still-preset-snowfall {
+  --still-p-ground: #1b2836;
+  --still-p-page: #141e29;
+  --still-p-sidebar: #1b2836;
+  --still-p-text: #e4edf4;
+  --still-p-muted: #aebccb;
+  --still-p-faint: #7b8a9a;
+  --still-p-accent: #8cc0e0;
+  --still-p-link: #9ccbe7;
+  --still-p-css: radial-gradient(120% 80% at 50% 0%, #2c3d50 0%, #1b2836 50%, #111a23 100%);
+}
+
+/* Gingerbread: warm cookie and icing, glowing from the oven corner. */
+body.theme-light.still-preset-gingerbread {
+  --still-p-ground: #efdcc4;
+  --still-p-page: #fdf7ee;
+  --still-p-sidebar: #efdcc4;
+  --still-p-text: #38231a;
+  --still-p-muted: #513b2e;
+  --still-p-faint: #8d7464;
+  --still-p-accent: #a3452d;
+  --still-p-link: #963f29;
+  --still-p-css: radial-gradient(120% 90% at 0% 0%, #f7e9d6 0%, #efdcc4 55%, #e6ccb0 100%);
+}
+
+body.theme-dark.still-preset-gingerbread {
+  --still-p-ground: #38261e;
+  --still-p-page: #2a1c17;
+  --still-p-sidebar: #38261e;
+  --still-p-text: #f0e0cf;
+  --still-p-muted: #c8b3a1;
+  --still-p-faint: #96806f;
+  --still-p-accent: #df966a;
+  --still-p-link: #e6a37c;
+  --still-p-css: radial-gradient(120% 90% at 0% 0%, #4a3221 0%, #38261e 55%, #271a15 100%);
+}
+
 /* Option: preset texture. Smooth drops the grain Paper and Graphite carry;
    Frosted swaps it for one neutral frost that lies over every preset's
    gradient, dark specks by day and light ones by night. Both layers paint on
@@ -2249,7 +2333,7 @@ body.theme-dark.still-texture-frosted {
   --still-frost: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.56 .72' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='1.75' diffuseConstant='1' lighting-color='white'%3E%3CfeDistantLight azimuth='225' elevation='60'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.22000 0 0 0 -0.1905256'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-body.still-texture-frosted:is(.still-preset-paper, .still-preset-mist, .still-preset-sand, .still-preset-sage, .still-preset-graphite, .still-preset-night):is(.still-backdrop-frame, .still-backdrop-window):not(.is-mobile):not(.is-popout-window):not(.is-popout-modal)::before {
+body.still-texture-frosted:is(.still-preset-paper, .still-preset-mist, .still-preset-sand, .still-preset-sage, .still-preset-graphite, .still-preset-night, .still-preset-christmas, .still-preset-snowfall, .still-preset-gingerbread):is(.still-backdrop-frame, .still-backdrop-window):not(.is-mobile):not(.is-popout-window):not(.is-popout-modal)::before {
   background: var(--still-frost), var(--still-p-css);
 }
 
@@ -2261,7 +2345,7 @@ body.theme-dark.still-texture-mottled {
   --still-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1024' height='768'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .009' numOctaves='2' seed='41' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 4 0 0 0 -2.02' result='distribution'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .045' numOctaves='2' seed='19' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.08400 0 0 0 -0.03360' result='mottle'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='1' seed='31' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.15400 0 0 0 -0.07700'/%3E%3CfeBlend in2='mottle' mode='normal' result='surface'/%3E%3CfeComposite in='surface' in2='distribution' operator='in'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 14.285714 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='.07'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-body.still-texture-mottled:is(.still-preset-paper, .still-preset-mist, .still-preset-sand, .still-preset-sage, .still-preset-graphite, .still-preset-night):is(.still-backdrop-frame, .still-backdrop-window):not(.is-mobile):not(.is-popout-window):not(.is-popout-modal)::before {
+body.still-texture-mottled:is(.still-preset-paper, .still-preset-mist, .still-preset-sand, .still-preset-sage, .still-preset-graphite, .still-preset-night, .still-preset-christmas, .still-preset-snowfall, .still-preset-gingerbread):is(.still-backdrop-frame, .still-backdrop-window):not(.is-mobile):not(.is-popout-window):not(.is-popout-modal)::before {
   background: var(--still-mottle), var(--still-p-css);
 }
 

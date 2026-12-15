@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.25.0 · 2026-12-15
+
+### Added
+- Three winter presets: Christmas Eve (pine and cranberry, candlelight after dark), Snowfall (fresh snow, cool blue-grey) and Gingerbread (warm cookie and icing), each with light and dark palettes.
+
+### 中文
+- 新增三套冬季配方：平安夜（松绿与蔓越莓，夜里是烛光）、初雪（新雪与冷蓝灰）、姜饼屋（暖饼干色与糖霜），均有浅色和深色。
+
 ## 0.24.12 · 2026-12-14
 
 ### Changed
