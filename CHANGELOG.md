@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.25.2 · 2026-12-17
+
+### Improved
+- A subtle accent outline makes the selected result easier to follow in the command palette and quick switcher on desktop and tablet.
+- In narrow windows, multiple shortcuts wrap to leave room for the command name. Long `<kbd>` labels in notes wrap within the text column.
+
+### 中文
+- 桌面和平板上的命令面板、快速切换器为选中项加了一圈浅色描边，用方向键浏览时更容易看清当前位置。
+- 窗口较窄时，同一命令的多个快捷键会换行，给命令名称留出空间。笔记中过长的 `<kbd>` 按键标签也会在正文宽度内换行。
+
 ## 0.25.1 · 2026-12-15
 
 ### Fixed

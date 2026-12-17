@@ -46,6 +46,43 @@ const code=String.raw`(async()=>{
    body.style.removeProperty('--still-page-color');
   };
   for(const palette of ['theme-light','theme-dark']){
+   stage=palette+' prompt layout';
+   const panel=doc.createElement('div');
+   panel.className='prompt-results';
+   panel.innerHTML='<div class="suggestion-item mod-complex is-selected"><div class="suggestion-content"><div class="suggestion-title">在新标签页中打开当前笔记</div></div><div class="suggestion-aux"><span class="suggestion-hotkey">⌘ ⇧ Enter</span><span class="suggestion-hotkey">⌥ ⇧ Enter</span><span class="suggestion-hotkey">Ctrl Shift O</span></div></div>';
+   const prompt=doc.createElement('div');
+   prompt.className='prompt';
+   prompt.style.cssText='position:relative;inset:auto;width:700px;max-width:none;animation:none';
+   prompt.append(panel);
+   host.append(prompt);
+   for(const form of ['desktop','is-tablet','is-phone']){
+    state(palette,'off','still-backdrop-off',...(form==='desktop'?[]:['is-mobile',form]));
+    panel.style.width='300px';
+    const title=panel.querySelector('.suggestion-title'),key=panel.querySelector('.suggestion-hotkey');
+    check(palette+' '+form+': shortcut groups leave room for the command',title.clientWidth>=140&&panel.scrollWidth<=panel.clientWidth&&title.scrollWidth<=title.clientWidth,{title:title.clientWidth,panel:panel.scrollWidth});
+    if(form==='is-phone')check(palette+': phone keeps shortcuts hidden',key.offsetWidth===0,{width:key.offsetWidth});
+    else{
+     panel.style.width='640px';
+     check(palette+' '+form+': wide commands keep shortcuts alongside',key.offsetWidth>0&&key.getBoundingClientRect().top<title.getBoundingClientRect().bottom,{width:key.offsetWidth});
+    }
+    body.classList.remove('is-phone','is-tablet');
+   }
+   prompt.remove();
+   stage=palette+' narrow notes';
+   const paragraph=doc.createElement('p');
+   paragraph.style.width='220px';
+   paragraph.innerHTML='<kbd>⌘ Shift P</kbd> <kbd>Control+Option+Shift+Command+Return</kbd>';
+   const reading=doc.createElement('div');
+   reading.className='markdown-preview-view markdown-rendered';
+   reading.append(paragraph);
+   host.append(reading);
+   for(const form of ['desktop','is-phone']){
+    state(palette,'off','still-backdrop-off',...(form==='desktop'?[]:['is-mobile',form]));
+    const short=paragraph.firstElementChild,long=paragraph.lastElementChild;
+    check(palette+' '+form+': long keys wrap within notes and short keys stay compact',paragraph.scrollWidth<=paragraph.clientWidth&&short.offsetHeight<long.offsetHeight&&short.offsetWidth<140,{width:paragraph.scrollWidth,short:short.offsetHeight,long:long.offsetHeight});
+    body.classList.remove('is-phone');
+   }
+   reading.remove();
    stage=palette+' whole-window blocks';
    const winter=['christmas','snowfall','gingerbread'];
    for(const preset of ['paper','mist','sand','sage','graphite','night',...winter,null]){
