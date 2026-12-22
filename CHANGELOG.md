@@ -1,6 +1,6 @@
 # Changelog
 
-## 未发布
+## 0.26.0 · 2026-12-22
 
 ### Added
 - Wrap file names: an option (off by default) that wraps long names in the file explorer onto up to three lines, so names that start with a date can be told apart. Desktop only.
