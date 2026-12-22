@@ -1,5 +1,13 @@
 # Changelog
 
+## 未发布
+
+### Fixed
+- With Quiet view header on, scrolled notes pass under a hairline instead of being cut off in mid-air below the tab bar. The line is gone at the top of a note.
+
+### 中文
+- 修复开启「安静的视图标题栏」后，正文滚动时在标签栏下方像被凭空切断的问题。滚动后会出现一条细线作为边界，回到笔记开头时消失。
+
 ## 0.26.1 · 2026-12-22
 
 ### Fixed
