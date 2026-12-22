@@ -1,6 +1,6 @@
 # Changelog
 
-## 未发布
+## 0.26.2 · 2026-12-22
 
 ### Fixed
 - With Quiet view header on, scrolled notes pass under a hairline instead of being cut off in mid-air below the tab bar. The line is gone at the top of a note.
