@@ -1,6 +1,6 @@
 # Changelog
 
-## 未发布
+## 0.26.1 · 2026-12-22
 
 ### Fixed
 - Tabs that show an icon keep it next to the title, and the two center together. The icon used to stay at the tab's left edge, far from a short title.
