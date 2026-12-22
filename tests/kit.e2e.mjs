@@ -17,7 +17,7 @@ const code=String.raw`(async()=>{
   if(doc===document)throw Error('Popout unavailable');
   for(const s of doc.styleSheets)if(!s.href&&!s.ownerNode.textContent.includes('Still —'))s.disabled=true;
   const body=doc.body,view=doc.defaultView;
-  const mine=['still-indent','still-compact','still-wrap-names','still-fonts-off','still-fonts-hei','still-fonts-song','is-mobile'];
+  const mine=['still-indent','still-compact','still-wrap-names','still-tabs-fit','still-fonts-off','still-fonts-hei','still-fonts-song','is-mobile'];
   const had=mine.filter(c=>body.classList.contains(c));body.classList.remove(...mine);
   host=doc.createElement('div');host.style.cssText='position:fixed;inset:0;overflow:auto;z-index:100;font-size:16px';
   const reading=cls=>'<div class="markdown-preview-view markdown-rendered '+cls+'"><div class="markdown-preview-sizer"><div class="el-h1"><h1>Title</h1></div><div class="el-p"><p class="plain">Body <span class="inl" style="display:inline-block">x</span></p></div><div class="el-p"><p class="pic"><img alt=""> caption</p></div><div class="el-p"><p class="emb"><span class="internal-embed">embed</span></p></div><div class="el-p"><p class="midpic"><em>Before</em> <img alt=""> after</p></div><div class="el-ul"><ul><li><p class="inlist">Item</p></li></ul></div><div class="el-blockquote"><blockquote><p class="inquote">Quote</p></blockquote></div><div class="el-div"><div class="callout"><div class="callout-title">T</div><div class="callout-content"><p class="incallout">Call</p></div></div></div></div></div>';
@@ -81,6 +81,17 @@ const code=String.raw`(async()=>{
   check('File names take one line by default',single.folder===1&&single.file===1&&single.token===1,single);
   check('Wrapped names: long names wrap and stop at three lines, short ones stay on one',wrapped.folder===3&&wrapped.file===3&&wrapped.token===3&&tokenFits&&wrapped.short===1,{wrapped,tokenFits});
   check('Wrapped names leave the rename field alone and are desktop only',wrapped.rename===single.rename&&phone.file===1,{single,wrapped,phone});
+  stage='tab icons';
+  const strip=doc.createElement('div');strip.className='workspace';strip.style.cssText='display:block;height:60px';
+  const tabHtml=(cls,icon,title,extra='')=>'<div class="workspace-tab-header tappable is-active '+cls+'" style="flex:none;width:200px"><div class="workspace-tab-header-inner"><div class="workspace-tab-header-inner-icon" style="display:'+(icon?'flex':'none')+'"><svg class="svg-icon" width="14" height="14"></svg></div><div class="workspace-tab-header-inner-title">'+title+'</div><div class="workspace-tab-header-status-container">'+extra+'</div><div class="workspace-tab-header-inner-close-button"><svg class="svg-icon" width="14" height="14"></svg></div></div></div>';
+  strip.innerHTML='<div class="mod-root"><div class="workspace-tabs"><div class="workspace-tab-header-container"><div class="workspace-tab-header-container-inner">'+tabHtml('t-icon',true,'Pulse')+tabHtml('t-long',true,'A view title that is far too long to fit in its tab')+tabHtml('t-note',false,'Note')+'</div></div></div></div>';
+  host.append(strip);
+  const tab=c=>{const h=strip.querySelector('.'+c),b=e=>e.getBoundingClientRect(),o=b(h),ic=b(h.querySelector('.workspace-tab-header-inner-icon svg')),el=h.querySelector('.workspace-tab-header-inner-title'),x=b(h.querySelector('.workspace-tab-header-inner-close-button')),rg=doc.createRange();rg.selectNodeContents(el);const t=b(rg);
+   return {gap:t.left-ic.right,before:(ic.width?ic.left:t.left)-o.left-12,after:x.left-6-t.right,close:o.right-x.right,cut:el.scrollWidth>el.clientWidth,titleRoom:x.left-b(el).right}};
+  const icon=tab('t-icon'),longTab=tab('t-long'),note=tab('t-note');
+  check('A tab icon sits beside its title',icon.gap>=4&&icon.gap<=12,icon);
+  check('Icon and title center together; a note title stays centered',Math.abs(icon.before-icon.after)<=1.5&&Math.abs(note.before-note.after)<=1.5,{icon,note});
+  check('Long tab titles still shorten; the close button keeps its edge',longTab.cut&&Math.abs(longTab.titleRoom-6)<=1&&[icon,longTab,note].every(v=>Math.abs(v.close-8)<=1),{icon,longTab,note});
   stage='callout';
   check('The last block in a callout adds no gap under it',cs('.r-plain .incallout','marginBottom')==='0px',{mb:cs('.r-plain .incallout','marginBottom')});
   body.classList.add(...had);

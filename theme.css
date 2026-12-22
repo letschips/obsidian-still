@@ -2418,6 +2418,22 @@ body.still-texture-mottled:is(.still-preset-paper, .still-preset-mist, .still-pr
   text-align: center;
 }
 
+/* Views that show an icon (Graph, Canvas, plugins): the title keeps its own
+   width and the free space is split around icon and title, so they center as
+   one group instead of leaving the icon at the tab's edge. */
+body:not(.still-tabs-fit) .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header-inner::before {
+  content: "";
+  flex: none;
+  /* The negative end cancels the gap this flex item adds. */
+  margin-inline: auto -6px;
+}
+
+body:not(.still-tabs-fit) .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header-inner-title {
+  flex: 0 1 auto;
+  width: auto;
+  margin-inline-end: auto;
+}
+
 .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header.is-active {
   background-color: var(--tab-background-active);
 }

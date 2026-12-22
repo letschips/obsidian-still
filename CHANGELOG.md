@@ -1,5 +1,13 @@
 # Changelog
 
+## 未发布
+
+### Fixed
+- Tabs that show an icon keep it next to the title, and the two center together. The icon used to stay at the tab's left edge, far from a short title.
+
+### 中文
+- 修复带图标的标签页里，图标离标题太远的问题。图标现在紧挨标题，两者一起居中。
+
 ## 0.26.0 · 2026-12-22
 
 ### Added
