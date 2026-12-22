@@ -429,8 +429,10 @@ const settingsItems = [];
 
 // 16. @settings control budget (guards against switch proliferation).
 {
-  const MAX_SETTINGS_CONTROLS = 83;
-  const MAX_CLASS_TOGGLES = 45;
+  // 84/46: still-wrap-names. No existing option covers row wrapping; Compact
+  // interface tightens rows, so folding it in there would do the opposite.
+  const MAX_SETTINGS_CONTROLS = 84;
+  const MAX_CLASS_TOGGLES = 46;
   const controls = settingsItems.filter(i => i.type && i.type !== 'heading');
   const toggles = controls.filter(i => i.type === 'class-toggle');
   check(

@@ -17,7 +17,7 @@ const code=String.raw`(async()=>{
   if(doc===document)throw Error('Popout unavailable');
   for(const s of doc.styleSheets)if(!s.href&&!s.ownerNode.textContent.includes('Still —'))s.disabled=true;
   const body=doc.body,view=doc.defaultView;
-  const mine=['still-indent','still-compact','still-fonts-off','still-fonts-hei','still-fonts-song','is-mobile'];
+  const mine=['still-indent','still-compact','still-wrap-names','still-fonts-off','still-fonts-hei','still-fonts-song','is-mobile'];
   const had=mine.filter(c=>body.classList.contains(c));body.classList.remove(...mine);
   host=doc.createElement('div');host.style.cssText='position:fixed;inset:0;overflow:auto;z-index:100;font-size:16px';
   const reading=cls=>'<div class="markdown-preview-view markdown-rendered '+cls+'"><div class="markdown-preview-sizer"><div class="el-h1"><h1>Title</h1></div><div class="el-p"><p class="plain">Body <span class="inl" style="display:inline-block">x</span></p></div><div class="el-p"><p class="pic"><img alt=""> caption</p></div><div class="el-p"><p class="emb"><span class="internal-embed">embed</span></p></div><div class="el-p"><p class="midpic"><em>Before</em> <img alt=""> after</p></div><div class="el-ul"><ul><li><p class="inlist">Item</p></li></ul></div><div class="el-blockquote"><blockquote><p class="inquote">Quote</p></blockquote></div><div class="el-div"><div class="callout"><div class="callout-title">T</div><div class="callout-content"><p class="incallout">Call</p></div></div></div></div></div>';
@@ -69,6 +69,18 @@ const code=String.raw`(async()=>{
   body.classList.add('is-mobile');const touch=dens();body.classList.remove('is-mobile');
   check('Compact is desktop only',touch.header!=='40px'&&touch.menu!=='3px',touch);
   body.classList.remove('still-compact');
+  stage='wrap names';
+  const names=doc.createElement('div');names.className='workspace-leaf-content';names.dataset.type='file-explorer';names.style.width='150px';
+  const long='2026-11-03 一篇名字很长的文章，日期后面才是能分辨内容的部分，再长一些也只显示三行然后省略，后面这些字不会再占一行';
+  names.innerHTML='<div class="nav-files-container"><div class="tree-item nav-folder"><div class="tree-item-self nav-folder-title"><div class="tree-item-inner nav-folder-title-content n-folder">'+long+'</div></div></div><div class="tree-item nav-file"><div class="tree-item-self nav-file-title"><div class="tree-item-inner nav-file-title-content n-file">'+long+'</div></div></div><div class="tree-item nav-file"><div class="tree-item-self nav-file-title"><div class="tree-item-inner nav-file-title-content n-token">2026-11-03_an_unbroken_english_file_name_that_keeps_going_past_three_lines_v2</div></div></div><div class="tree-item nav-file"><div class="tree-item-self nav-file-title"><div class="tree-item-inner nav-file-title-content n-short">短名</div></div></div><div class="tree-item nav-file"><div class="tree-item-self nav-file-title is-being-renamed"><div class="tree-item-inner nav-file-title-content n-rename" contenteditable="true">'+long+'</div></div></div></div>';
+  host.append(names);
+  const lines=()=>Object.fromEntries(['folder','file','token','short','rename'].map(n=>{const el=names.querySelector('.n-'+n),st=view.getComputedStyle(el);return [n,Math.round((el.clientHeight-parseFloat(st.paddingTop)-parseFloat(st.paddingBottom))/parseFloat(st.lineHeight))]}));
+  const single=lines();body.classList.add('still-wrap-names');const wrapped=lines();
+  const tokenFits=(el=>el.scrollWidth<=el.clientWidth)(names.querySelector('.n-token'));
+  body.classList.add('is-mobile');const phone=lines();body.classList.remove('is-mobile','still-wrap-names');
+  check('File names take one line by default',single.folder===1&&single.file===1&&single.token===1,single);
+  check('Wrapped names: long names wrap and stop at three lines, short ones stay on one',wrapped.folder===3&&wrapped.file===3&&wrapped.token===3&&tokenFits&&wrapped.short===1,{wrapped,tokenFits});
+  check('Wrapped names leave the rename field alone and are desktop only',wrapped.rename===single.rename&&phone.file===1,{single,wrapped,phone});
   stage='callout';
   check('The last block in a callout adds no gap under it',cs('.r-plain .incallout','marginBottom')==='0px',{mb:cs('.r-plain .incallout','marginBottom')});
   body.classList.add(...had);

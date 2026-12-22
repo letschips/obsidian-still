@@ -1,5 +1,13 @@
 # Changelog
 
+## 未发布
+
+### Added
+- Wrap file names: an option (off by default) that wraps long names in the file explorer onto up to three lines, so names that start with a date can be told apart. Desktop only.
+
+### 中文
+- 新增选项「文件名换行显示」（默认关闭）：文件列表里较长的名字换行显示，最多三行，日期开头的文件也能分清。仅电脑端生效。
+
 ## 0.25.2 · 2026-12-17
 
 ### Improved

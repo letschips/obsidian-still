@@ -798,6 +798,16 @@ settings:
     type: class-toggle
     default: false
   -
+    id: still-wrap-names
+    title: Wrap file names
+    title.zh: 文件名换行显示
+    title.zh-TW: 檔名換行顯示
+    description: Long file and folder names in the file explorer wrap onto up to three lines instead of being cut after the first. Desktop only.
+    description.zh: 文件列表里较长的文件名和文件夹名换行显示，最多三行，不再只露出开头几个字。仅电脑端生效。
+    description.zh-TW: 檔案列表裡較長的檔名和資料夾名換行顯示，最多三行，不再只露出開頭幾個字。僅電腦端生效。
+    type: class-toggle
+    default: false
+  -
     id: still-motion-off
     title: Disable entrance motion
     title.zh: 关闭入场动画
@@ -2682,6 +2692,18 @@ body.still-outline-guides .workspace-leaf-content[data-type="outline"] .tree-ite
 
 body.still-outline-guides .workspace-leaf-content[data-type="outline"] .tree-item-self:hover + .tree-item-children {
   border-inline-start-color: var(--text-faint);
+}
+
+/* Option: wrap file names. Deep folders leave little width for a name, and
+   names that open with a date lose the part that tells them apart. Three
+   lines, because the date alone can fill the first. The field being renamed
+   keeps core's own layout. */
+body.still-wrap-names:not(.is-mobile) .workspace-leaf-content[data-type="file-explorer"] :is(.nav-file-title-content, .nav-folder-title-content):not([contenteditable="true"]) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* Option: quiet sidebar toolbar. Buttons rest as a short row of dots. On

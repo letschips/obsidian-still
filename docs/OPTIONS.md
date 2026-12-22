@@ -37,6 +37,7 @@ Every option needs the [Style Settings](https://github.com/obsidian-community/ob
 | Interface | Quiet status bar: hidden until the pointer nears the bottom center | Off |
 | Interface | Always show the status bar: keep the Quiet status bar pill visible on desktop | Off |
 | Interface | Outline guides: a hairline per heading level in the outline view; the branch under the pointer darkens | Off |
+| Interface | Wrap file names: long file and folder names in the file explorer wrap onto up to three lines. Desktop only | Off |
 | Interface | Disable entrance motion | Off |
 | Interface | Pure black on phones and tablets in dark mode, for OLED screens | Off |
 | Interface | Full-screen sidebars on phones: a swiped-in sidebar covers the whole screen and the note blurs underneath on phones; also narrow iPad windows | Off |
