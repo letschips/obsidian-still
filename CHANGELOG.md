@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.26.3 · 2026-12-23
 
 ### Fixed
 - Obsidian 1.16: the Files, Search and Tags sidebars keep their usual gutter, and with the vault name hidden their lists scroll to the bottom edge again.
