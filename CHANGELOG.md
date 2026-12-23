@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Obsidian 1.16: the Files, Search and Tags sidebars keep their usual gutter, and with the vault name hidden their lists scroll to the bottom edge again.
+
+### 中文
+- 适配 Obsidian 1.16：文件、搜索、标签侧栏的左右边距恢复正常；隐藏库名时，列表可以重新滚动到底部边缘。
+
 ## 0.26.2 · 2026-12-22
 
 ### Fixed

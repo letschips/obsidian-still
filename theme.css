@@ -2659,6 +2659,12 @@ body:not(.is-mobile) .mod-sidedock .workspace-leaf-content > .view-content {
   padding: 0 8px 8px;
 }
 
+/* Obsidian 1.16 moved these three lists into .view-content. They carry their
+   own gutter and scroll by themselves, so the wrapper adds none. */
+body:not(.is-mobile) .mod-sidedock .workspace-leaf-content:is([data-type="file-explorer"], [data-type="search"], [data-type="tag"]) > .view-content {
+  padding: 0;
+}
+
 body:not(.is-mobile) .mod-sidedock .view-content .nav-header {
   padding-inline: 0;
 }
@@ -2932,7 +2938,9 @@ body.still-hide-vault:not(.is-mobile) .mod-left-split .workspace-drawer-vault-ac
 }
 
 /* Room under the last row so the floating foot never covers it. */
-body.still-hide-vault:not(.is-mobile) .mod-left-split .workspace-leaf-content > :is(.view-content, .node-insert-event) {
+body.still-hide-vault:not(.is-mobile) .mod-left-split .workspace-leaf-content:not([data-type="file-explorer"], [data-type="search"], [data-type="tag"]) > .view-content,
+body.still-hide-vault:not(.is-mobile) .mod-left-split .workspace-leaf-content > .node-insert-event,
+body.still-hide-vault:not(.is-mobile) .mod-left-split .workspace-leaf-content:is([data-type="file-explorer"], [data-type="search"], [data-type="tag"]) > .view-content > .node-insert-event {
   padding-bottom: 64px;
 }
 
