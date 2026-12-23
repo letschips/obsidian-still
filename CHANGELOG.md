@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.26.5 · 2026-12-23
 
 ### Changed
 - Quiet view header: the hairline that appeared below the tab bar while scrolling is gone.
