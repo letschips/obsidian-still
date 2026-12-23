@@ -105,6 +105,10 @@ const cases = [
   ['Default phone drawers leave the note sharp', 'theme-light is-mobile is-phone', W('<div class="workspace-split mod-root is-sliding-sidebar"><div class="workspace-tabs" id=t></div></div>'), 'filter', 'none'],
   ['Full-screen phone drawer rises above the note', 'theme-light is-mobile is-phone still-full-drawers', W('<div class="workspace-drawer mod-left" id=t></div>'), 'z-index', '32'],
   ['Full-screen phone drawer lets the veil show', 'theme-light is-mobile is-phone still-full-drawers', W('<div class="workspace-drawer mod-left"><div class="workspace-drawer-inner" id=t></div></div>'), 'background-color', 'rgba(0, 0, 0, 0)'],
+  ['Full-screen phone drawer toolbar adds no second veil', 'theme-light is-mobile is-phone still-full-drawers', W('<div class="workspace-drawer mod-left"><div class="nav-buttons-container" id=t></div></div>'), 'background-color', 'rgba(0, 0, 0, 0)'],
+  ['Full-screen phone drawer list fades without a patch', 'theme-light is-mobile is-phone is-floating-nav still-full-drawers', W('<div class="workspace-drawer mod-left"><div class="workspace-leaf-content"><div class="view-content" id=t></div></div></div>'), 'mask-image', 'linear-gradient(to top, rgba(0, 0, 0, 0), rgb(0, 0, 0) 48px)'],
+  // 1.16 with Native interface on: the drawer is its own window, nothing to blur beneath it.
+  ['Native sidebar window keeps a solid ground', 'theme-light is-mobile is-phone is-ios has-native-chrome is-popout-window is-sidebar-web-view still-full-drawers', W('<div class="workspace-drawer mod-left"></div>'), 'background-color', 'rgb(234, 234, 235)', 'body'],
   ['Full-screen phone drawer view list stays solid', 'theme-light is-mobile is-phone still-full-drawers', W('<div class="workspace-drawer mod-left"><div class="workspace-drawer-tab-options-list" id=t></div></div><div id=u style="background-color:var(--background-secondary)"></div>'), 'background-color', 'same'],
   ['Full-screen phone drawer content drifts in', 'theme-light is-mobile is-phone still-full-drawers', W('<div class="workspace-drawer mod-primary mod-left"><div class="workspace-drawer-inner" id=t></div></div>').replace('class="workspace"', 'class="workspace is-left-sidedock-open"'), 'animation-name', 'still-drawer-drift'],
   ['Tablet drawer keeps core layer', 'theme-light is-mobile is-tablet still-full-drawers', W('<div class="workspace-drawer mod-left" id=t></div>'), 'z-index', '30'],
@@ -161,6 +165,7 @@ for (const [name, cls, html, prop, want, target, viewport] of cases) {
     // A case marks the element to focus; settle any transition it starts.
     const af = document.querySelector('[autofocus]');
     if (af) { af.focus(); document.getAnimations().forEach(a => a.finish()); }
+    if (target === 'body') return getComputedStyle(document.body).getPropertyValue(prop);
     if (target === 'body::before') return getComputedStyle(document.body, '::before').getPropertyValue(prop);
     const a = getComputedStyle(document.getElementById('t')).getPropertyValue(prop);
     const u = document.getElementById('u');

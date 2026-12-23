@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Improved
+- Full-screen sidebars on phones: more of the blurred note shows through, with a faint shade behind the names, and the list slides in from its own edge. On Obsidian 1.16 the blur needs Native interface turned off (Settings → Interface); with it on, the sidebar is a solid full screen.
+
+### 中文
+- 手机侧栏全屏：下方虚化的笔记更明显，文字一侧加了浅淡的阴影，列表从所在的一侧滑入。Obsidian 1.16 起，虚化需要在「设置 → 界面」关闭「原生界面」；开启时侧栏是不透明的全屏。
+
 ## 0.26.3 · 2026-12-23
 
 ### Fixed
