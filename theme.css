@@ -1872,40 +1872,6 @@ body:not(.still-header-title):not(.is-mobile) .view-header-title-container:focus
   body.still-quiet-header:not(.is-phone) .mod-root .workspace-tabs:not(.mod-stacked) .view-header:not(:has(> .webviewer-address-container)):is(:hover, :focus-within) :is(.view-header-left, .view-actions) {
     opacity: 1;
   }
-
-  /* With the bar at rest nothing marks where the note ends, so scrolled text
-     looks cut in mid-air. A hairline tied to the scroll position gives it an
-     edge to pass under; at the top of a note there is none. No mask: masked
-     layers leave ghosts in translucent windows. */
-  body.still-quiet-header:not(.is-mobile) .mod-root .workspace-tabs:not(.mod-stacked) .view-content > :is(.markdown-reading-view, .markdown-source-view) {
-    timeline-scope: --still-note;
-  }
-
-  body.still-quiet-header:not(.is-mobile) .mod-root .workspace-tabs:not(.mod-stacked) .view-content > .markdown-reading-view > .markdown-preview-view,
-  body.still-quiet-header:not(.is-mobile) .mod-root .workspace-tabs:not(.mod-stacked) .view-content > .markdown-source-view > .cm-editor > .cm-scroller {
-    scroll-timeline: --still-note block;
-  }
-
-  body.still-quiet-header:not(.is-mobile) .mod-root .workspace-tabs:not(.mod-stacked) .view-content > :is(.markdown-reading-view, .markdown-source-view)::before {
-    content: "";
-    position: absolute;
-    width: 100%;
-    height: var(--border-width);
-    z-index: 1;
-    pointer-events: none;
-    animation: still-header-edge linear both;
-    animation-timeline: --still-note;
-    animation-range: 0 24px;
-  }
-}
-
-@keyframes still-header-edge {
-  from {
-    background-color: transparent;
-  }
-  to {
-    background-color: var(--still-hairline-strong);
-  }
 }
 
 /* The bar rests in faint ink and wakes to muted when the pointer or focus

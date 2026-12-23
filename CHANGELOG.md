@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- Quiet view header: the hairline that appeared below the tab bar while scrolling is gone.
+
+### 中文
+- 「安静的视图标题栏」：去掉滚动时标签栏下方出现的细线。
+
 ## 0.26.4 · 2026-12-23
 
 ### Improved
