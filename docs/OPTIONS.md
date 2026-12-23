@@ -40,7 +40,7 @@ Every option needs the [Style Settings](https://github.com/obsidian-community/ob
 | Interface | Wrap file names: long file and folder names in the file explorer wrap onto up to three lines. Desktop only | Off |
 | Interface | Disable entrance motion | Off |
 | Interface | Pure black on phones and tablets in dark mode, for OLED screens | Off |
-| Interface | Full-screen sidebars on phones: a swiped-in sidebar covers the whole screen and the note blurs underneath on phones; also narrow iPad windows | Off |
+| Interface | Full-screen sidebars on phones: a swiped-in sidebar covers the whole screen and the note blurs underneath on phones (on Obsidian 1.16, turn Native interface off for the blur); also narrow iPad windows | Off |
 | Interface | Sidebars stay put on phones: with Obsidian's Sliding sidebar on, the sidebar stays underneath and the note slides off it; inactive while Full-screen sidebars is on | Off |
 | Content | Quiet properties: compact, low-contrast note properties with a hairline separator; type icons and Add property appear on hover on desktop and tablets with a pointer. Per note: `quiet-properties` / `no-quiet-properties` | Off |
 | Content | Two-column properties: lay out note properties in two columns when the pane is wide enough; tags and list fields span the full width. Per note: `compact-properties` / `no-compact-properties` | Off |

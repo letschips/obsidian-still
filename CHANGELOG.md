@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.26.4 · 2026-12-23
 
 ### Improved
 - Full-screen sidebars on phones: more of the blurred note shows through, with a faint shade behind the names, and the list slides in from its own edge. On Obsidian 1.16 the blur needs Native interface turned off (Settings → Interface); with it on, the sidebar is a solid full screen.
