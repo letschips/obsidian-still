@@ -1307,6 +1307,18 @@ body.still-compact:not(.is-mobile) {
   --code-value: #a5370a;
 }
 
+/* Settings cards are the lightest of the three warm tones in the Settings
+   window (sidebar, page, card; see "Settings tones"). A preset, a sidebar
+   color or a window backdrop still tints them along with everything else.
+   Mobile keeps the white cards Obsidian gives it. */
+body.theme-light:not(.is-mobile) {
+  --setting-items-background: var(--still-p-sidebar, var(--still-sidebar-color, var(--still-desk-ground, #e9e8e2)));
+}
+
+body.theme-dark:not(.is-mobile) {
+  --setting-items-background: var(--still-p-sidebar, var(--still-sidebar-color, var(--still-desk-ground, #363532)));
+}
+
 /* -------------------------------------------------------------------------- */
 /* 3. Dark — climbs from near-black                                           */
 /* -------------------------------------------------------------------------- */
@@ -1978,6 +1990,7 @@ body.theme-dark:is(.still-backdrop-frame, .still-backdrop-window):not(.is-mobile
 body.still-backdrop-window:not(.is-mobile):not(.is-popout-window):not(.is-popout-modal) {
   --still-peek-page: var(--still-p-ground, var(--still-desk-ground, var(--background-secondary)));
   --background-primary-alt: var(--still-wash);
+  --setting-items-background: var(--still-wash);
   --still-quote: var(--still-wash);
   --code-background: var(--still-wash);
   --background-modifier-form-field: var(--still-wash);
@@ -3582,6 +3595,36 @@ body:not(.is-mobile) .modal.mod-settings {
    titlebar. Phones already use one ground. */
 body:not(.is-mobile) .modal.mod-settings .vertical-tab-content {
   background-color: transparent;
+}
+
+/* Settings tones: the sidebar is deepest, the page sits between and
+   the cards are lightest. Controls drop to a faint wash so they stay quieter
+   than the text. Presets and window backdrops keep their own palette. */
+body.theme-light:not(.is-mobile):not(:is(.still-preset-paper, .still-preset-mist, .still-preset-sand, .still-preset-sage, .still-preset-graphite, .still-preset-night, .still-preset-christmas, .still-preset-snowfall, .still-preset-gingerbread)):not(:is(.still-backdrop-frame, .still-backdrop-window):not(.is-popout-modal)) .modal.mod-settings {
+  --settings-background: var(--still-page-color, #e6e2df);
+  --interactive-normal: rgb(0 0 0 / 0.04);
+  --interactive-hover: rgb(0 0 0 / 0.08);
+}
+
+body.theme-light:not(.is-mobile):not(:is(.still-preset-paper, .still-preset-mist, .still-preset-sand, .still-preset-sage, .still-preset-graphite, .still-preset-night, .still-preset-christmas, .still-preset-snowfall, .still-preset-gingerbread)):not(:is(.still-backdrop-frame, .still-backdrop-window):not(.is-popout-modal)) .modal.mod-settings .vertical-tab-header {
+  --background-modifier-hover: rgb(0 0 0 / 0.08);
+  --background-modifier-form-field: rgb(255 255 255 / 0.35);
+  --text-faint: #6c6c6c;
+  background-color: var(--still-sidebar-color, #d9d7d3);
+}
+
+/* The same three steps for dark, on a soft charcoal rather than near-black. */
+body.theme-dark:not(.is-mobile):not(:is(.still-preset-paper, .still-preset-mist, .still-preset-sand, .still-preset-sage, .still-preset-graphite, .still-preset-night, .still-preset-christmas, .still-preset-snowfall, .still-preset-gingerbread)):not(:is(.still-backdrop-frame, .still-backdrop-window):not(.is-popout-modal)) .modal.mod-settings {
+  --settings-background: var(--still-page-color, #2c2b29);
+  --interactive-normal: rgb(255 255 255 / 0.06);
+  --interactive-hover: rgb(255 255 255 / 0.1);
+}
+
+body.theme-dark:not(.is-mobile):not(:is(.still-preset-paper, .still-preset-mist, .still-preset-sand, .still-preset-sage, .still-preset-graphite, .still-preset-night, .still-preset-christmas, .still-preset-snowfall, .still-preset-gingerbread)):not(:is(.still-backdrop-frame, .still-backdrop-window):not(.is-popout-modal)) .modal.mod-settings .vertical-tab-header {
+  --background-modifier-hover: rgb(255 255 255 / 0.08);
+  --background-modifier-form-field: rgb(255 255 255 / 0.05);
+  --text-faint: #979590;
+  background-color: var(--still-sidebar-color, #262523);
 }
 
 /* A sub-page slides in over the page below it, so it needs its own ground
