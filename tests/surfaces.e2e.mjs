@@ -203,7 +203,7 @@ const code=String.raw`(async()=>{
    const menuDx=Math.round((ir.left-mr.left)*100)/100,menuDy=Math.round((ir.top-mr.top)*100)/100,scrollPad=view.getComputedStyle(rs).paddingTop;
    check('Desktop native menu keeps a single 6px concentric layer',Math.abs(menuDx-6)<=1&&Math.abs(menuDy-6)<=1&&scrollPad==='0px',{menuDx,menuDy,scrollPad});
    const plugPad=view.getComputedStyle(reg.querySelector('.still-plugin-modal-probe')).padding,plainPad=view.getComputedStyle(reg.querySelector('.still-plain-modal-probe')).padding;
-   check('Plugin modal padding beats Still plain dialog inset',plugPad==='0px'&&plainPad==='18px 16px 14px',{plugPad,plainPad});
+   check('Plugin modal padding beats Still plain dialog inset',plugPad==='0px'&&plainPad==='20px',{plugPad,plainPad});
    const hadMob=doc.body.classList.contains('is-mobile'),hadPh=doc.body.classList.contains('is-phone'),hadTab=doc.body.classList.contains('is-tablet');
    doc.body.classList.add('is-mobile','is-phone');doc.body.classList.remove('is-tablet');
    const phoneSugPad=view.getComputedStyle(reg.querySelector('.still-reg-sug')).padding;

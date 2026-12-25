@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.26.6 · Unreleased
+
+### Improved
+- Dialogs: tighter form rows, wider text fields, labels level with their fields, fewer divider lines
+- Time fields match the other inputs
+
+### 中文
+- 弹窗更紧凑：文字输入框加宽，标签和输入框对齐，减少分隔线
+- 时间输入框与其他输入框样式统一
+
 ## 0.26.5 · 2026-12-23
 
 ### Changed
