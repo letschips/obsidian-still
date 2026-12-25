@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.26.8 · 2026-12-25
 
 ### Fixed
 - Settings: sub-pages such as Interface > Ribbon no longer show the previous page through them while sliding, or jump up when they land
