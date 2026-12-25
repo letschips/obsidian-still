@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Improved
+- Headings sit closer to the text they introduce. The gap follows the Paragraph spacing slider.
+- Reading view: long headings wrap into lines of similar length in every note, not only with the CJK option
+
 ## 0.26.11 · 2026-12-25
 
 ### Changed

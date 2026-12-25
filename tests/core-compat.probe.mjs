@@ -376,6 +376,18 @@ await Promise.all(easeSnippets.map(async ([label, snippet]) => {
     put('survives a short slip, then closes', slip && again && gone, {slip, again, gone});
   }
 }));
+// Headings sit nearer the text they introduce than the text above. Margins
+// collapse, so both the heading and the first block after it must give way.
+for (const [label, wrap] of [['sections', (tag, html) => `<div class="el-${tag}">${html}</div>`], ['plain siblings', (tag, html) => html]]) {
+  const body = [['p', '<p id=a>a</p>'], ['h2', '<h2 id=h dir=auto>Heading</h2>'], ['p', '<p id=b>b</p>'], ['p', '<p id=c>c</p>'], ['h3', '<h3 id=h3>H</h3>'], ['ul', '<ul id=l><li>x</li></ul>'], ['h3', '<h3 id=h4>H</h3>'], ['pre', '<pre id=k><code>x</code></pre>'], ['h2', '<h2 id=m>A</h2>'], ['h3', '<h3 id=n>B</h3>']].map(([t, h]) => wrap(t, h)).join('');
+  await page.setContent(`<!doctype html><html><head><style>${app}</style><style>${theme}</style></head><body class="theme-light" style="--font-text-size: 16px"><div class="markdown-preview-view markdown-rendered">${body}</div></body></html>`);
+  const g = await page.evaluate(() => {
+    const r = id => document.getElementById(id).getBoundingClientRect(), gap = (x, y) => Math.round((r(y).top - r(x).bottom) * 10) / 10;
+    return {above: gap('a', 'h'), below: gap('h', 'b'), between: gap('b', 'c'), list: gap('h3', 'l'), code: gap('h4', 'k'), headings: gap('m', 'n'), wrap: getComputedStyle(document.getElementById('h')).textWrapStyle};
+  });
+  peekChecks.push([`Heading spacing (${label}): 40 above, 12 below, other gaps unchanged`, g.above === 40 && g.below === 12 && g.list === 12 && g.between === 20 && g.code >= 20 && g.headings === 20, JSON.stringify(g)]);
+  peekChecks.push([`Headings balance without the CJK option (${label})`, g.wrap === 'balance', g.wrap]);
+}
 for (const [name, ok, got] of peekChecks) {
   if (!ok) fail++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : `: got ${got}`}`);
