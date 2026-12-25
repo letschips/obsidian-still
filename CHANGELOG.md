@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.26.6 · Unreleased
+## 0.26.6 · 2026-12-25
 
 ### Improved
 - Dialogs: tighter form rows, wider text fields, labels level with their fields, fewer divider lines
