@@ -3627,6 +3627,13 @@ body.theme-dark:not(.is-mobile):not(:is(.still-preset-paper, .still-preset-mist,
   background-color: var(--still-sidebar-color, #262523);
 }
 
+/* Plugins draw their own settings cards with these two tones and put core
+   rows inside; keep both on the card tone so the rows don't show as patches. */
+body:not(.is-mobile):not(:is(.still-preset-paper, .still-preset-mist, .still-preset-sand, .still-preset-sage, .still-preset-graphite, .still-preset-night, .still-preset-christmas, .still-preset-snowfall, .still-preset-gingerbread)):not(:is(.still-backdrop-frame, .still-backdrop-window):not(.is-popout-modal)) .modal.mod-settings .vertical-tab-content {
+  --background-secondary: var(--setting-items-background);
+  --background-primary-alt: var(--setting-items-background);
+}
+
 /* A sub-page slides in over the page below it, so it needs its own ground
    while it moves. */
 body:not(.is-mobile) .modal.mod-settings .setting-page.vertical-tab-content.is-sliding {
