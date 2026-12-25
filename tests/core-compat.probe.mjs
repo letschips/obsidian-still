@@ -307,7 +307,9 @@ peekChecks.push(['Right header toggle hides once its sidebar opens', rightOpenin
 // Pass a translucency snippet as the 4th argument to check it as well.
 const easeSnippets = [['', '']];
 if (process.argv[5]) easeSnippets.push(['snippet: ', readFileSync(process.argv[5], 'utf8')]);
-for (const [label, snippet] of easeSnippets) {
+// One page each, side by side: they only wait on hover delays.
+await Promise.all(easeSnippets.map(async ([label, snippet]) => {
+  const page = await (await browser.newContext({viewport: {width: 1280, height: 720}, reducedMotion: 'no-preference'})).newPage();
   const easePage = async collapsed => {
     await page.mouse.move(900, 600);
     await page.setContent(`<!doctype html><html><head><style>${app}</style><style>${theme}</style><style>${snippet}</style></head><body class="theme-light mod-macos is-frameless is-hidden-frameless is-focused show-ribbon still-peek-ribbon${snippet ? ' is-translucent' : ''}"><div class="app-container" style="height: 100vh"><div class="workspace"><div class="workspace-ribbon side-dock-ribbon mod-primary${collapsed ? ' is-collapsed' : ''}" id=rb><div class="side-dock-actions">${'<div class="clickable-icon side-dock-ribbon-action">A</div>'.repeat(12)}</div></div><div class="workspace-split mod-horizontal mod-sidedock mod-left-split${collapsed ? ' is-sidedock-collapsed' : ''}" id=sd style="${collapsed ? 'width: 0px; display: none;' : 'width: 300px;'}"><div class="workspace-tabs mod-top"><div class="workspace-tab-header-container"></div><div class="workspace-tab-container" id=tc></div></div></div><div class="workspace-split mod-vertical mod-root">${tabHeader('mod-top-left-space mod-top-right-space', collapsed, true)}</div></div></div></body></html>`);
@@ -351,7 +353,29 @@ for (const [label, snippet] of easeSnippets) {
   await page.mouse.move(151, 401);
   const reopened = await at(150, 400, 600);
   add('collapsing under the pointer does not reopen the sidebar', !reopened, reopened);
-}
+  // Both sidebars without the auto-hide ribbon. The view header's buttons
+  // start about 9px in; Windows and Linux keep the right scrollbar free.
+  for (const [side, extra] of [['left', ''], ['right', ''], ['right', ' styled-scrollbars']]) {
+    const X = d => side === 'left' ? d : 1280 - d, thin = !!extra;
+    const sidePage = async () => {
+      await page.mouse.move(640, 600);
+      await page.setContent(`<!doctype html><html><head><style>${app}</style><style>${theme}</style><style>${snippet}</style></head><body class="theme-light mod-macos is-frameless is-hidden-frameless is-focused${extra}${snippet ? ' is-translucent' : ''}">${peekHtml}</body></html>`);
+      await page.waitForTimeout(50);
+    };
+    const go = async (d, y, ms) => { await page.mouse.move(X(d), y); await page.waitForTimeout(ms); return page.evaluate(id => +getComputedStyle(document.getElementById(id)).opacity > 0.9, side + 'p'); };
+    const put = (name, ok, got) => peekChecks.push([`${label}${side} sidebar peek${extra}: ${name}`, ok, JSON.stringify(got)]);
+    await sidePage();
+    const passed = await go(5, 400, 40) || await go(600, 400, 400);
+    put('ignores a passing pointer', !passed, passed);
+    const wide = await go(14, 400, 500);
+    put(thin ? 'leaves the scrollbar free' : 'opens 14px from the edge', wide === !thin, wide);
+    await sidePage();
+    const button = await go(12, 60, 400), edge = await go(3, 60, 500);
+    put('header row opens at the edge only', !button && edge, {button, edge});
+    const slip = await go(600, 400, 120), again = await go(100, 400, 500), gone = !await go(600, 400, 700);
+    put('survives a short slip, then closes', slip && again && gone, {slip, again, gone});
+  }
+}));
 for (const [name, ok, got] of peekChecks) {
   if (!ok) fail++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : `: got ${got}`}`);

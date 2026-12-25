@@ -1,6 +1,6 @@
 /*
   Still — a quiet, monochrome theme for Obsidian
-  Version 0.26.10 · MIT License · https://github.com/letschips
+  Version 0.26.11 · MIT License · https://github.com/letschips
 
   Inspired by whirl (github.com/whirlchat/whirl, MIT) for its tonal ladder,
   hairlines and motion, and by Baseline (github.com/svnaxis/obsidian-baseline,
@@ -1026,7 +1026,7 @@ body {
   --still-spring-snappy: linear(0, 0.073, 0.236, 0.43, 0.615, 0.77, 0.888, 0.97, 1.02, 1.046, 1.054, 1.052, 1.043, 1.033, 1.023, 1.014, 1.007, 1.002, 0.999, 0.998, 1);
   --still-fast: 140ms;
   --still-moderate: 240ms;
-  --still-peek-delay: 150ms;
+  --still-peek-delay: 100ms;
   --still-vault-linger: 300ms;
   --still-status-reach: 32px;
   --still-status-reach-x: 128px;
@@ -2968,6 +2968,7 @@ body.still-hide-vault.still-hide-vault-settings:not(.is-mobile) .mod-left-split 
 
 body:not(.is-mobile):not(.still-peek-off) .mod-sidedock.is-sidedock-collapsed[style*="display"] {
   --still-peek-offset: 0px;
+  --still-peek-trigger: 16px;
   display: flex !important;
   width: var(--still-peek-width) !important;
   position: absolute;
@@ -2977,8 +2978,17 @@ body:not(.is-mobile):not(.still-peek-off) .mod-sidedock.is-sidedock-collapsed[st
   /* Parked, only the trigger strip below takes the pointer, so the hidden
      panel never blocks what sits under it. */
   pointer-events: none;
-  transition: transform var(--still-moderate) var(--still-glide),
-    opacity var(--still-moderate) var(--still-glide);
+  /* Slipping off the panel does not close it at once. It stays, and keeps
+     taking the pointer, for a moment, so coming back holds it open. */
+  transition: transform var(--still-moderate) var(--still-glide) var(--still-peek-linger),
+    opacity var(--still-moderate) var(--still-glide) var(--still-peek-linger),
+    pointer-events 0s var(--still-peek-linger) allow-discrete;
+}
+
+/* Away from macOS the page's scrollbar always shows at the right edge; the
+   wide trigger would cover it, so the right one stays thin there. */
+body.styled-scrollbars:not(.is-mobile):not(.still-peek-off) .mod-sidedock.is-sidedock-collapsed[style*="display"].mod-right-split {
+  --still-peek-trigger: 6px;
 }
 
 /* Collapsing: core shrinks the sidebar first and only then sets the inline
@@ -3059,7 +3069,10 @@ body.still-peek-soft:not(.is-mobile):not(.still-peek-off) .mod-sidedock.is-sided
   left: calc(-1 * var(--still-peek-fade));
 }
 
-/* The trigger strip starts below the header, clear of window controls. */
+/* The trigger strip starts below the header, clear of window controls. A
+   6px edge is hard to stop on when the window does not touch the screen
+   edge, so the strip is wide, except beside the view header, where it stays
+   6px to leave that row's buttons free. */
 body:not(.is-mobile):not(.still-peek-off) .mod-sidedock.is-sidedock-collapsed[style*="display"]::after {
   content: "";
   position: absolute;
@@ -3071,10 +3084,12 @@ body:not(.is-mobile):not(.still-peek-off) .mod-sidedock.is-sidedock-collapsed[st
 
 body:not(.is-mobile):not(.still-peek-off) .mod-sidedock.is-sidedock-collapsed[style*="display"].mod-left-split::after {
   right: 0;
+  clip-path: polygon(0 0, 6px 0, 6px var(--header-height), 100% var(--header-height), 100% 100%, 0 100%);
 }
 
 body:not(.is-mobile):not(.still-peek-off) .mod-sidedock.is-sidedock-collapsed[style*="display"].mod-right-split::after {
   left: 0;
+  clip-path: polygon(100% 0, calc(100% - 6px) 0, calc(100% - 6px) var(--header-height), 0 var(--header-height), 0 100%, 100% 100%);
 }
 
 /* Open: on hover, while a view inside has focus, or with the ribbon. The
@@ -3087,7 +3102,7 @@ body.still-peek-ribbon.show-ribbon:not(.is-mobile):not(.still-peek-off) .workspa
   transform: translateX(var(--still-peek-offset));
   opacity: 1;
   pointer-events: auto;
-  transition-delay: var(--still-peek-delay);
+  transition-delay: var(--still-peek-delay), var(--still-peek-delay), 0s;
 }
 
 body:not(.is-mobile):not(.still-peek-off) .mod-sidedock.is-sidedock-collapsed[style*="display"]:is(:hover, :focus-within)::after,
@@ -3154,39 +3169,10 @@ body.still-peek-ribbon.show-ribbon:not(.is-mobile) .workspace-ribbon.mod-primary
     opacity var(--still-moderate) var(--still-glide) var(--still-peek-linger);
 }
 
-/* A 6px edge is hard to stop on when the window does not touch the screen
-   edge, so the trigger grows where nothing else needs the pointer. Beside an
-   open sidebar the ribbon's own strip widens into the margin left of the
-   file tree. With the sidebar collapsed the panel's strip widens over the
-   page margin, below the view header and its buttons; the ribbon's thin strip
-   still covers the full height. */
-body.still-peek-ribbon.show-ribbon:not(.is-mobile) :is(.workspace-ribbon.mod-primary, .mod-sidedock.mod-left-split) {
-  --still-peek-delay: 100ms;
-}
-
+/* Beside an open sidebar the ribbon's own strip widens into the margin left
+   of the file tree. Beside a collapsed one the panel's strip does the work. */
 body.still-peek-ribbon.show-ribbon:not(.is-mobile) .workspace-ribbon.mod-primary:not(.is-collapsed) {
   --still-peek-trigger: 12px;
-}
-
-body.still-peek-ribbon.show-ribbon:not(.is-mobile):not(.still-peek-off) .mod-sidedock.mod-left-split.is-sidedock-collapsed[style*="display"] {
-  --still-peek-trigger: 16px;
-}
-
-body.still-peek-ribbon.show-ribbon:not(.is-mobile):not(.still-peek-off) .mod-sidedock.mod-left-split.is-sidedock-collapsed[style*="display"]::after {
-  top: calc(var(--header-height) * 2);
-}
-
-/* Slipping off the drawer does not close it at once. It stays, and keeps
-   taking the pointer, for a moment, so coming back holds it open. */
-body.still-peek-ribbon.show-ribbon:not(.is-mobile):not(.still-peek-off) .mod-sidedock.mod-left-split.is-sidedock-collapsed[style*="display"] {
-  transition: transform var(--still-moderate) var(--still-glide) var(--still-peek-linger),
-    opacity var(--still-moderate) var(--still-glide) var(--still-peek-linger),
-    pointer-events 0s var(--still-peek-linger) allow-discrete;
-}
-
-body.still-peek-ribbon.show-ribbon:not(.is-mobile):not(.still-peek-off) .mod-sidedock.mod-left-split.is-sidedock-collapsed[style*="display"]:is(:hover, :focus-within),
-body.still-peek-ribbon.show-ribbon:not(.is-mobile):not(.still-peek-off) .workspace-ribbon.mod-primary:is(:hover, :focus-within) + .mod-sidedock.mod-left-split.is-sidedock-collapsed[style*="display"] {
-  transition-delay: var(--still-peek-delay), var(--still-peek-delay), 0s;
 }
 
 /* The wider strip reaches the parked icons: they take clicks only once the

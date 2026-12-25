@@ -1,12 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.26.11 · 2026-12-25
 
 ### Changed
-- Auto-hide ribbon: easier to reveal, with a wider trigger at the left edge and a shorter pause. It also stays open for a moment when the pointer slips off.
+- Collapsed sidebars and the auto-hide ribbon: easier to reveal from the window edges, with a wider trigger and a shorter pause. They also stay open for a moment when the pointer slips off. On Windows and Linux the right trigger keeps its width, clear of the scrollbar.
 
 ### Fixed
-- Auto-hide ribbon: collapsing the left sidebar with the pointer over it no longer slides it back out
+- Collapsing a sidebar with the pointer over it no longer slides it back out
 
 ## 0.26.10 · 2026-12-25
 

@@ -81,10 +81,11 @@ const code=String.raw`(async()=>{
   check('Auto-hide ribbon keeps the sidebar toggle above its first tile',tg.height>0&&tg.bottom<=tile.top,{toggle:[tg.top,tg.bottom],tile:tile.top});
   check('Auto-hide ribbon without the toggle keeps its top',bare==='0px',{paddingTop:bare});
   // A leaf in a collapsed sidebar stays active after the pointer leaves; the
-  // peek panel must still park, and stay open only while focus is inside.
+  // peek panel must still park, and stay open only while focus is inside (plus
+  // the short linger after it leaves).
   stage='peek focus';const dock=doc.createElement('div');dock.className='workspace-split mod-sidedock mod-right-split is-sidedock-collapsed';dock.style.cssText='display:none;width:0';
   dock.innerHTML='<div class="workspace-tabs mod-active"><input class="still-peek-probe"></div>';host.append(dock);
-  const peek=()=>view.getComputedStyle(dock).pointerEvents,activeOnly=peek();dock.querySelector('input').focus();const focused=peek();dock.querySelector('input').blur();const blurred=peek();dock.remove();
+  const peek=()=>view.getComputedStyle(dock).pointerEvents,activeOnly=peek();dock.querySelector('input').focus();const focused=peek();dock.querySelector('input').blur();await new Promise(r=>setTimeout(r,400));const blurred=peek();dock.remove();
   check('Peek panel parks while its leaf is merely active',activeOnly==='none'&&blurred==='none',{activeOnly,blurred});
   check('Peek panel stays open while focus is inside',focused==='auto',{focused});
   // With the auto-hide ribbon out, an open left sidebar's tab content slides
