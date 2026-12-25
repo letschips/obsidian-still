@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.26.10 · 2026-12-25
 
 ### Fixed
 - Settings: plugin pages that draw their own cards no longer show two different tones inside one card
