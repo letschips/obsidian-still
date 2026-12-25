@@ -36,6 +36,8 @@ const code=String.raw`(async()=>{
  try{
   for(const[s]of sheets)s.disabled=true;
   for(const c of [...opts,'is-translucent'])toggle(c,false);
+  // Heading colors picked in Style Settings would hide the defaults.
+  for(const n of [1,2,3,4,5,6])document.body.style.setProperty('--still-h'+n+'-color','initial');
   stage='media';
   host=document.createElement('div');host.style.cssText='position:fixed;left:0;top:0;width:600px;z-index:-1';
   host.innerHTML='<div class="markdown-rendered"><span class="internal-embed image-embed"><img class="p-small"></span><span class="internal-embed image-embed" width="50"><img class="p-fixed" width="50"></span><span class="internal-embed image-embed"><img class="p-tall"></span><p><img class="p-bare"><img class="p-bare-fixed" width="50"></p><ul><li>one</li><li>two</li></ul></div>'+
