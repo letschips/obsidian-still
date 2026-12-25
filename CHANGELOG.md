@@ -6,9 +6,13 @@
 - Dialogs: tighter form rows, wider text fields, labels level with their fields, fewer divider lines
 - Time fields match the other inputs
 
+### Fixed
+- Obsidian 1.16: inline code has the same corner radius in the editor and reading view
+
 ### 中文
 - 弹窗更紧凑：文字输入框加宽，标签和输入框对齐，减少分隔线
 - 时间输入框与其他输入框样式统一
+- 修复 Obsidian 1.16 中编辑器行内代码圆角偏大的问题
 
 ## 0.26.5 · 2026-12-23
 

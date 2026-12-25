@@ -1049,6 +1049,7 @@ body {
   --checkbox-radius: calc(3.2px * var(--still-r));
   --callout-radius: var(--still-content-radius);
   --code-radius: var(--still-content-radius);
+  --code-inline-radius: calc(4px * var(--still-r));
   --menu-radius: var(--radius-m);
   --still-menu-pad: 6px;
   --still-menu-item-radius: max(0px, calc(var(--menu-radius) - var(--still-menu-pad)));
@@ -3694,8 +3695,9 @@ body:not(.still-motion-off):not(.is-popout-modal):not(.is-mobile) .modal-contain
   padding: 0.12em 0.36em;
 }
 
-/* The editor rounds inline code (and its backtick ends) from --code-radius,
-   which Still sets for code blocks; scope the inline radius to the span. */
+/* Before 1.16 the editor rounds inline code (and its backtick ends) from
+   --code-radius, which Still sets for code blocks; scope it to the span.
+   Later versions read --code-inline-radius. */
 .cm-s-obsidian span.cm-inline-code {
   --code-radius: calc(4px * var(--still-r));
 }
