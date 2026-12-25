@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- Auto-hide ribbon: easier to reveal, with a wider trigger at the left edge and a shorter pause. It also stays open for a moment when the pointer slips off.
+
+### Fixed
+- Auto-hide ribbon: collapsing the left sidebar with the pointer over it no longer slides it back out
+
 ## 0.26.10 · 2026-12-25
 
 ### Fixed

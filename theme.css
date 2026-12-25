@@ -1033,6 +1033,7 @@ body {
   --still-status-fade: 400ms;
   --still-peek-width: 300px;
   --still-peek-trigger: 6px;
+  --still-peek-linger: 250ms;
   --still-gutter: 8px;
 
   /* Radius: one scale. Rows and controls use s, surfaces m, dialogs l.
@@ -2986,6 +2987,7 @@ body:not(.is-mobile):not(.still-peek-off) .mod-sidedock.is-sidedock-collapsed[st
    gone. Fade it while it shrinks so the panel takes over already hidden. */
 body:not(.is-mobile):not(.still-peek-off) .mod-sidedock.is-sidedock-collapsed:not([style*="display"]) {
   opacity: 0;
+  pointer-events: none;
   transition: opacity var(--still-fast) var(--still-ease-out);
 }
 
@@ -3148,8 +3150,56 @@ body.still-peek-ribbon.show-ribbon:not(.is-mobile) .workspace-ribbon.mod-primary
   opacity: 0;
   background-color: var(--background-secondary);
   transform: translateX(calc(var(--still-peek-trigger) - 100%));
-  transition: transform var(--still-moderate) var(--still-glide),
-    opacity var(--still-moderate) var(--still-glide);
+  transition: transform var(--still-moderate) var(--still-glide) var(--still-peek-linger),
+    opacity var(--still-moderate) var(--still-glide) var(--still-peek-linger);
+}
+
+/* A 6px edge is hard to stop on when the window does not touch the screen
+   edge, so the trigger grows where nothing else needs the pointer. Beside an
+   open sidebar the ribbon's own strip widens into the margin left of the
+   file tree. With the sidebar collapsed the panel's strip widens over the
+   page margin, below the view header and its buttons; the ribbon's thin strip
+   still covers the full height. */
+body.still-peek-ribbon.show-ribbon:not(.is-mobile) :is(.workspace-ribbon.mod-primary, .mod-sidedock.mod-left-split) {
+  --still-peek-delay: 100ms;
+}
+
+body.still-peek-ribbon.show-ribbon:not(.is-mobile) .workspace-ribbon.mod-primary:not(.is-collapsed) {
+  --still-peek-trigger: 12px;
+}
+
+body.still-peek-ribbon.show-ribbon:not(.is-mobile):not(.still-peek-off) .mod-sidedock.mod-left-split.is-sidedock-collapsed[style*="display"] {
+  --still-peek-trigger: 16px;
+}
+
+body.still-peek-ribbon.show-ribbon:not(.is-mobile):not(.still-peek-off) .mod-sidedock.mod-left-split.is-sidedock-collapsed[style*="display"]::after {
+  top: calc(var(--header-height) * 2);
+}
+
+/* Slipping off the drawer does not close it at once. It stays, and keeps
+   taking the pointer, for a moment, so coming back holds it open. */
+body.still-peek-ribbon.show-ribbon:not(.is-mobile):not(.still-peek-off) .mod-sidedock.mod-left-split.is-sidedock-collapsed[style*="display"] {
+  transition: transform var(--still-moderate) var(--still-glide) var(--still-peek-linger),
+    opacity var(--still-moderate) var(--still-glide) var(--still-peek-linger),
+    pointer-events 0s var(--still-peek-linger) allow-discrete;
+}
+
+body.still-peek-ribbon.show-ribbon:not(.is-mobile):not(.still-peek-off) .mod-sidedock.mod-left-split.is-sidedock-collapsed[style*="display"]:is(:hover, :focus-within),
+body.still-peek-ribbon.show-ribbon:not(.is-mobile):not(.still-peek-off) .workspace-ribbon.mod-primary:is(:hover, :focus-within) + .mod-sidedock.mod-left-split.is-sidedock-collapsed[style*="display"] {
+  transition-delay: var(--still-peek-delay), var(--still-peek-delay), 0s;
+}
+
+/* The wider strip reaches the parked icons: they take clicks only once the
+   ribbon is out. */
+body.still-peek-ribbon.show-ribbon:not(.is-mobile) .workspace-ribbon.mod-primary > :not(.sidebar-toggle-button) {
+  pointer-events: none;
+  transition: pointer-events 0s var(--still-peek-linger) allow-discrete;
+}
+
+body.still-peek-ribbon.show-ribbon:not(.is-mobile) .workspace-ribbon.mod-primary:is(:hover, :focus-within) > :not(.sidebar-toggle-button),
+body.still-peek-ribbon.show-ribbon:not(.is-mobile):not(.still-peek-off) .workspace-ribbon.mod-primary:has(+ .mod-sidedock.is-sidedock-collapsed[style*="display"]:is(:hover, :focus-within)) > :not(.sidebar-toggle-button) {
+  pointer-events: auto;
+  transition-delay: var(--still-peek-delay);
 }
 
 /* A ribbon-owned toggle belongs in the header row. Positioning the auto-hide
@@ -3226,7 +3276,7 @@ body.still-peek-ribbon.show-ribbon:not(.is-mobile):not(.still-peek-off) .mod-sid
    not padding: nothing reflows while it moves, and the header row stays. */
 body.still-peek-ribbon.show-ribbon:not(.is-mobile) .mod-sidedock.mod-left-split:not(.is-sidedock-collapsed) > .workspace-tabs > .workspace-tab-container,
 body.still-peek-ribbon.show-ribbon:not(.still-hide-vault):not(.is-mobile) .mod-sidedock.mod-left-split:not(.is-sidedock-collapsed) > .workspace-sidedock-vault-profile {
-  transition: transform var(--still-moderate) var(--still-glide);
+  transition: transform var(--still-moderate) var(--still-glide) var(--still-peek-linger);
 }
 
 /* The vault name in the sidebar's foot steps aside with it; the quiet vault

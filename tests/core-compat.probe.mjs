@@ -1,6 +1,6 @@
 // Headless check of Still against Obsidian's own app.css (1.15+), no running
 // Obsidian needed. Covers rules that meet core DOM introduced in 1.15.
-// Usage: node tests/core-compat.probe.mjs <obsidian-x.y.z.asar> <playwright-core dir> <chrome binary>
+// Usage: node tests/core-compat.probe.mjs <obsidian-x.y.z.asar> <playwright-core dir> <chrome binary> [translucency snippet.css]
 import {readFileSync} from 'node:fs';
 import {join, dirname} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
@@ -301,6 +301,57 @@ await motionPage(' is-right-sidedock-open', 'is-sidedock-collapsed', 'width: 0px
 const rightOpening = await toggleStyle('right');
 peekChecks.push(['Left header toggle hides while its sidebar collapses, shows once parked', collapsing.opacity === '0' && parked.opacity === '1', JSON.stringify({collapsing: collapsing.opacity, parked: parked.opacity})]);
 peekChecks.push(['Right header toggle hides once its sidebar opens', rightOpening.visibility === 'hidden' && parked.visibility === 'visible', JSON.stringify({opening: rightOpening.visibility, parked: parked.visibility})]);
+// The auto-hide ribbon must be easy to hit when the window does not touch the
+// screen edge, must not open for a pointer that only passes, must survive a
+// short slip off the drawer, and must not launch an icon that is still parked.
+// Pass a translucency snippet as the 4th argument to check it as well.
+const easeSnippets = [['', '']];
+if (process.argv[5]) easeSnippets.push(['snippet: ', readFileSync(process.argv[5], 'utf8')]);
+for (const [label, snippet] of easeSnippets) {
+  const easePage = async collapsed => {
+    await page.mouse.move(900, 600);
+    await page.setContent(`<!doctype html><html><head><style>${app}</style><style>${theme}</style><style>${snippet}</style></head><body class="theme-light mod-macos is-frameless is-hidden-frameless is-focused show-ribbon still-peek-ribbon${snippet ? ' is-translucent' : ''}"><div class="app-container" style="height: 100vh"><div class="workspace"><div class="workspace-ribbon side-dock-ribbon mod-primary${collapsed ? ' is-collapsed' : ''}" id=rb><div class="side-dock-actions">${'<div class="clickable-icon side-dock-ribbon-action">A</div>'.repeat(12)}</div></div><div class="workspace-split mod-horizontal mod-sidedock mod-left-split${collapsed ? ' is-sidedock-collapsed' : ''}" id=sd style="${collapsed ? 'width: 0px; display: none;' : 'width: 300px;'}"><div class="workspace-tabs mod-top"><div class="workspace-tab-header-container"></div><div class="workspace-tab-container" id=tc></div></div></div><div class="workspace-split mod-vertical mod-root">${tabHeader('mod-top-left-space mod-top-right-space', collapsed, true)}</div></div></div></body></html>`);
+    await page.waitForTimeout(50);
+  };
+  const out = () => page.evaluate(() => +getComputedStyle(document.getElementById('rb')).opacity > 0.9);
+  const at = async (x, y, ms) => { await page.mouse.move(x, y); await page.waitForTimeout(ms); return out(); };
+  const add = (name, ok, got) => peekChecks.push([`${label}Auto-hide ribbon ${name}`, ok, JSON.stringify(got)]);
+  for (const collapsed of [true, false]) {
+    const state = collapsed ? 'beside a collapsed sidebar' : 'beside an open sidebar', x = collapsed ? 14 : 10, away = 900;
+    await easePage(collapsed);
+    const passing = await at(x, 400, 40) || await at(away, 400, 500);
+    add(`ignores a passing pointer ${state}`, !passing, passing);
+    await easePage(collapsed);
+    const opened = await at(x, 400, 500);
+    add(`opens ${x}px from the edge ${state}`, opened, opened);
+    // Two steps, so the hover change is seen before the pointer returns.
+    const held = await at(away, 400, 120), back = await at(30, 400, 600);
+    add(`survives a short slip ${state}`, held && back, {held, back});
+    const icon = await page.evaluate(() => !!document.elementFromPoint(20, 200)?.closest('.side-dock-ribbon-action'));
+    add(`takes clicks on its icons once out ${state}`, icon, icon);
+    const closed = !await at(away, 400, 800);
+    const content = await page.evaluate(() => getComputedStyle(document.getElementById('tc')).transform);
+    add(`closes after the pause ${state}`, closed && /none|1, 0, 0, 1, 0, 0/.test(content), {closed, content});
+    await easePage(collapsed);
+    await page.mouse.move(3, 200);
+    const early = await page.evaluate(() => !!document.elementFromPoint(3, 200)?.closest('.side-dock-ribbon-action'));
+    add(`keeps parked icons inert ${state}`, !early, early);
+  }
+  // Clear of the view header: its back button starts about 10px in.
+  await easePage(true);
+  const header = await at(12, 60, 500);
+  add('stays parked over the view header buttons', !header, header);
+  // Collapsing with the pointer resting on the sidebar must not reopen it.
+  await easePage(false);
+  await page.mouse.move(150, 400);
+  await page.waitForTimeout(50);
+  await page.evaluate(() => { const s = document.getElementById('sd'); s.classList.add('is-sidedock-collapsed'); document.getElementById('rb').classList.add('is-collapsed'); s.style.width = '200px'; });
+  await page.waitForTimeout(60);
+  await page.evaluate(() => { document.getElementById('sd').style.cssText = 'width: 0px; display: none;'; });
+  await page.mouse.move(151, 401);
+  const reopened = await at(150, 400, 600);
+  add('collapsing under the pointer does not reopen the sidebar', !reopened, reopened);
+}
 for (const [name, ok, got] of peekChecks) {
   if (!ok) fail++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : `: got ${got}`}`);
