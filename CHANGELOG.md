@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.26.9 · 2026-12-25
 
 ### Changed
 - Settings on desktop, light and dark: three warm tones, with a deeper sidebar, a softer page and lighter cards. Color presets keep their own palette.
