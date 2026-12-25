@@ -1,6 +1,6 @@
 /*
   Still — a quiet, monochrome theme for Obsidian
-  Version 0.26.6 · MIT License · https://github.com/letschips
+  Version 0.26.7 · MIT License · https://github.com/letschips
 
   Inspired by whirl (github.com/whirlchat/whirl, MIT) for its tonal ladder,
   hairlines and motion, and by Baseline (github.com/svnaxis/obsidian-baseline,
@@ -3402,6 +3402,18 @@ body:not(.is-mobile) :is(.menu-item, .suggestion-container .suggestion-item) {
 .notice {
   color: var(--text-normal);
   border-radius: var(--radius-m);
+}
+
+body:not(.is-mobile) .notice-container > .notice {
+  --notice-line-height: 1.5;
+  --notice-padding: 8px 14px;
+  border-radius: min(var(--radius-m), 12px);
+  margin-bottom: 8px;
+}
+
+body:not(.is-mobile) .notice-container > .notice:has(> .notice-message:only-child):not(:has(.notice-message > *)) {
+  width: fit-content;
+  margin-inline-start: auto;
 }
 
 /* Core draws the progress track near-black for its dark light-mode notice;

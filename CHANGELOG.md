@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.26.7 · 2026-12-25
+
+### Improved
+- Desktop notices: short messages fit their text instead of stretching to match longer notices. Smaller corners, tighter stacks and more line spacing make messages easier to scan.
+
 ## 0.26.6 · 2026-12-25
 
 ### Improved

@@ -46,6 +46,17 @@ const code=String.raw`(async()=>{
    body.style.removeProperty('--still-page-color');
   };
   for(const palette of ['theme-light','theme-dark']){
+   stage=palette+' notice layout';
+   state(palette,null,'still-motion-off');
+   const stack=doc.createElement('div');
+   stack.className='notice-container';
+   stack.style.width='260px';
+   stack.innerHTML='<div class="notice"><div class="notice-message">已复制</div></div><div class="notice"><div class="notice-message">'+ 'LongFileName'.repeat(8) +'</div></div>';
+   body.append(stack);
+   const brief=stack.firstElementChild,detail=stack.lastElementChild;
+   check(palette+': short notices fit their message and align to the end',brief.offsetWidth<detail.offsetWidth&&brief.offsetLeft+brief.offsetWidth===detail.offsetLeft+detail.offsetWidth,{short:brief.offsetWidth,long:detail.offsetWidth});
+   check(palette+': long notices wrap inside narrow stacks',detail.offsetHeight>brief.offsetHeight&&stack.scrollWidth<=stack.clientWidth&&detail.scrollWidth<=detail.clientWidth,{height:detail.offsetHeight,width:detail.scrollWidth});
+   stack.remove();
    stage=palette+' prompt layout';
    const panel=doc.createElement('div');
    panel.className='prompt-results';
