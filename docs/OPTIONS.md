@@ -6,7 +6,7 @@ Every option needs the [Style Settings](https://github.com/obsidian-community/ob
 | --- | --- | --- |
 | Reading | Line width, line height, paragraph spacing, list item spacing | 700 px · 1.625 · 1.25 × text size · 0.175 × text size |
 | Reading | Centered note title | Off |
-| Reading | CJK typography: a gap where Han meets Latin or digits, improved paragraph endings in reading view (normal paragraph wrapping on iOS), line height 1.75 unless set | Off |
+| Reading | CJK typography: a gap where Han meets Latin or digits, line height 1.75 unless set | Off |
 | Reading | Justified paragraphs: body text lines up on both edges in reading and editing views; headings, code and tables keep their alignment | Off |
 | Reading | First-line indent: body paragraphs start two characters in, in reading view and Live Preview; lists, quotes, callouts, tables and code are left alone | Off |
 | Reading | Chinese font pairing: system fonts only. Hei keeps Chinese sans glyphs on systems set to another language; Song sets body text in a Song typeface with sans headings and Kai quotes (requires system Song/Kai fonts on mobile). A font chosen in Settings → Appearance still comes first | Off |

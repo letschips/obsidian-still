@@ -94,9 +94,9 @@ settings:
     title: CJK typography
     title.zh: 中文排版
     title.zh-TW: 中文排版
-    description: For Chinese and Japanese writing. A small gap where Han characters meet Latin letters or digits with no space typed, improved paragraph endings in reading view, and a roomier default line height (1.75). iOS keeps normal paragraph wrapping. Code is left exactly as typed. A note can turn it on or off with cjk / no-cjk in cssclasses.
-    description.zh: 适合中文和日文写作。中文与英文、数字相邻且没打空格时自动留出小间隙；优化阅读视图的段落断行，iOS 正文保留普通换行；默认行高放宽到 1.75。代码保持原样。单篇笔记可在 cssclasses 写 cjk / no-cjk 单独开关。
-    description.zh-TW: 適合中文和日文寫作。中文與英文、數字相鄰且沒打空格時自動留出小間隙；最佳化閱讀檢視的段落斷行，iOS 正文保留普通換行；預設行高放寬到 1.75。程式碼保持原樣。單篇筆記可在 cssclasses 寫 cjk / no-cjk 單獨開關。
+    description: For Chinese and Japanese writing. A small gap where Han characters meet Latin letters or digits with no space typed, and a roomier default line height (1.75). Code is left exactly as typed. A note can turn it on or off with cjk / no-cjk in cssclasses.
+    description.zh: 适合中文和日文写作。中文与英文、数字相邻且没打空格时自动留出小间隙；默认行高放宽到 1.75。代码保持原样。单篇笔记可在 cssclasses 写 cjk / no-cjk 单独开关。
+    description.zh-TW: 適合中文和日文寫作。中文與英文、數字相鄰且沒打空格時自動留出小間隙；預設行高放寬到 1.75。程式碼保持原樣。單篇筆記可在 cssclasses 寫 cjk / no-cjk 單獨開關。
     type: class-toggle
     default: false
   -
@@ -1701,12 +1701,13 @@ body.still-cjk :is(.markdown-rendered, .markdown-source-view.mod-cm6 .cm-content
   text-wrap-style: auto;
 }
 
-/* WebKit on iOS rebalances every line of a short paragraph under pretty,
+/* Fewer paragraphs end on a lone word. Chromium does this for text with
+   spaces; Han text wraps as before.
+   WebKit on iOS rebalances every line of a short paragraph under pretty,
    leaving a ragged column well short of the line width, so iOS keeps
    normal wrapping. Table cells stay on normal wrapping to avoid DP line-break
    overhead across large tables. */
-body.still-cjk:not(.is-ios) .markdown-rendered :is(p, li, .callout-content):not(.no-cjk *),
-body:not(.is-ios) .markdown-rendered:is(.cjk, .cjk *) :is(p, li, .callout-content):not(.no-cjk *) {
+body:not(.is-ios) .markdown-rendered :is(p, li, .callout-content):not(.no-cjk *) {
   text-wrap-style: pretty;
 }
 

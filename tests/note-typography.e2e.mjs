@@ -66,7 +66,7 @@ async function probe(){
     check(stage+' — link underline '+(want?'on':'off'),r.underline===want,{underline:r.underline});
     if(m==='read'){
      check(stage+' — inline code keeps its spacing',r.code==='no-autospace',r.code);
-     if(!ios)check(stage+' — reading wrap follows CJK',r.wrap===(want?'pretty':'auto'),r.wrap);
+     if(!ios)check(stage+' — reading wrap is pretty unless no-cjk',r.wrap===(cls==='off'?'auto':'pretty'),r.wrap);
      if(want){
       // An embed that opts out reads as its own note, not as its host.
       const embed=doc.createElement('div');embed.className='internal-embed markdown-embed';

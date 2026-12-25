@@ -11,7 +11,7 @@ Still is a quiet, monochrome theme for Obsidian. Neutral greys carry the structu
 - **Reading and editing cues.** Visible keyboard focus on note links; optional active-line highlighting and always-underlined links.
 - **Presets and window background** (optional). Nine light and dark palettes (Paper, Mist, Sand, Sage, Graphite, Night, Christmas Eve, Snowfall, Gingerbread), and one background behind the whole window, drawn through a clear frame or through the page too. On desktop, choose Smooth, Frosted or Mottled preset textures.
 - **Task states.** `[>]` `[<]` `[?]` `[!]` `[*]` `[-]` `[/]` each get their own mark instead of reading as done.
-- **CJK typography** (optional). A gap where Chinese meets Latin letters or digits, and improved paragraph endings. iOS keeps normal paragraph wrapping. First-line indent and a Song or Hei font pairing from system fonts are separate options.
+- **CJK typography** (optional). A gap where Chinese meets Latin letters or digits, and a roomier line height. First-line indent and a Song or Hei font pairing from system fonts are separate options.
 - **Light to render.** No interface blur, 3D transforms or body-wide `:has()`, so typing and scrolling stay fast.
 
 | Light | Dark |
@@ -81,7 +81,7 @@ Still 是一个安静的单色 Obsidian 主题：灰阶构成层次，细线代�
 
 - 侧栏展开时页面浮起成卡片；标签等宽居中；收起的侧栏，鼠标停在窗口边缘就会滑出。
 - 可选的**配方**和**窗口背景**：九套浅色和深色配色（类纸、雾灰、暖砂、苔绿、石墨、夜航、平安夜、初雪、姜饼屋），以及铺在整个窗口后面的一层背景，从边框透出或连页面一起透出。电脑端可选「平滑」「磨砂」「斑驳」配方质感。
-- 可选的**中文排版**：中英文、数字之间自动留空隙，优化段落断行；iOS 正文保留普通换行。
+- 可选的**中文排版**：中英文、数字之间自动留空隙，行高更宽松。
 - 安装 Style Settings 后可调行宽、颜色、圆角、标签、侧栏等；开关类选项默认关闭，界面语言为简体或繁體中文时显示对应的中文名称。
 - 正文链接支持清晰的键盘焦点提示；可在「阅读」中开启「当前编辑行提示」和「链接常显下划线」，两项默认关闭。
 - 在笔记属性 `cssclasses` 里写 `wide`、`max`、`img-grid`，可以单独加宽这篇笔记或把图片排成网格；表格类 `table-small`、`table-tiny`、`table-nowrap`、`table-numbers`、`row-alt`、`col-lines`、`table-lines`、`table-center`、`table-wide` 调整这篇笔记里的表格（`table-wide` 让表格和内嵌 Bases 比正文更宽，正文宽度不变）；`img-wide` 让图片同样加宽，`embed-strict` 让嵌入的笔记去掉底色、竖线和标题，像正文一样衔接。`cjk` / `no-cjk`、`justify` / `no-justify`、`indent` / `no-indent`、`link-underline` / `no-link-underline`、`quiet-properties` / `no-quiet-properties`、`compact-properties` / `no-compact-properties` 让这篇笔记单独开关中文排版、两端对齐、首行缩进、链接下划线、安静属性和双列属性，优先于全局设置；`hide-properties` 可单独隐藏这篇笔记顶部的属性块。可以把[示例笔记](./docs/Still%20example.md)复制到库里直接试。

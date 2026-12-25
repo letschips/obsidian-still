@@ -60,9 +60,9 @@ const code=String.raw`(async()=>{
   check('Headings keep the text color by default',plainHeads[0]===plainHeads[1]&&plainHeads[0]===plainHeads[2]&&plainHeads[0]===plainHeads[4],plainHeads);
   check('Colored headings give all six levels their own hue, H4 and H6 included',new Set(coloredHeads).size===6,coloredHeads);
   // CJK typography: a gap where Han meets Latin or digits with no space typed,
-  // in reading and editing views; code keeps its exact characters; paragraph
-  // ends avoid a lone character; a roomier default line height that still
-  // yields to the Line height slider. Everything is unchanged with it off.
+  // in reading and editing views; code keeps its exact characters; a roomier
+  // default line height that still yields to the Line height slider. Paragraph
+  // ends avoid a lone word or character with the option on or off.
   stage='cjk';
   host.insertAdjacentHTML('beforeend','<div class="markdown-preview-view markdown-rendered cjk-read" style="width:600px"><p><span class="cjk-run" style="white-space:nowrap">applications人们低估了structured知识3个</span></p><p><code class="cjk-code">applications人们</code></p><pre><code class="cjk-pre">applications人们</code></pre><h2 class="cjk-h">skill graphs技能图谱</h2></div>'+
    '<div class="markdown-source-view mod-cm6"><div class="cm-content"><div class="cm-line cjk-line">applications人们<span class="cm-inline-code cjk-cm-code">code代码</span></div><div class="HyperMD-codeblock cm-line cjk-cm-block">code代码</div></div></div>');
@@ -71,10 +71,10 @@ const code=String.raw`(async()=>{
   const cjkOff=cjk();toggle('still-cjk',true);const cjkOn=cjk();
   document.body.style.setProperty('--still-line-height','1.5');const cjkSlider=cjk().lineHeight;document.body.style.removeProperty('--still-line-height');
   toggle('still-cjk',false);
-  check('CJK typography is off by default',cjkOff.read==='no-autospace'&&cjkOff.line==='no-autospace'&&cjkOff.wrap!=='pretty'&&cjkOff.trim==='normal'&&cjkOff.lineHeight===1.625,cjkOff);
+  check('CJK typography is off by default',cjkOff.read==='no-autospace'&&cjkOff.line==='no-autospace'&&cjkOff.wrap==='pretty'&&cjkOff.trim==='normal'&&cjkOff.lineHeight===1.625,cjkOff);
   check('CJK option spaces Han from Latin and digits in reading and editing views',cjkOn.read==='normal'&&cjkOn.line==='normal'&&cjkOn.run>cjkOff.run,{off:cjkOff.run,on:cjkOn.run,read:cjkOn.read,line:cjkOn.line});
   check('Code keeps its exact spacing with the CJK option on',[cjkOn.code,cjkOn.pre,cjkOn.cmCode,cjkOn.cmBlock].every(v=>v==='no-autospace'),cjkOn);
-  check('CJK option keeps paragraph ends and headings from a lone character',cjkOn.wrap==='pretty'&&cjkOn.heading==='balance'&&cjkOn.trim==='trim-start',cjkOn);
+  check('Paragraph ends and headings avoid a lone character, with CJK trim on',cjkOn.wrap==='pretty'&&cjkOn.heading==='balance'&&cjkOn.trim==='trim-start',cjkOn);
   check('CJK option opens the line height but the slider still wins',cjkOn.lineHeight===1.75&&cjkSlider===1.5,{on:cjkOn.lineHeight,slider:cjkSlider});
   stage='peek';
   const dock=document.createElement('div');dock.className='mod-sidedock is-sidedock-collapsed mod-right-split';dock.style.display='none';document.body.append(dock);probes.push(dock);

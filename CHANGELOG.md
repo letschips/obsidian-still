@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Improved
+- Reading view: fewer paragraphs and list items end on a lone word, in every note, not only with the CJK option. iOS, table cells and notes marked `no-cjk` keep normal wrapping.
+
 ## 0.26.12 · 2026-12-25
 
 ### Improved

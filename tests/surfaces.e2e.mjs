@@ -133,7 +133,7 @@ const code=String.raw`(async()=>{
   check('Phone prompt rows are touch-sized with a readable inset',row.height>=44&&row.padX>=16&&row.inset>=8,row);
   doc.body.classList.add('still-cjk');const probe=phone.querySelector('.still-wrap-probe'),wrapIos=view.getComputedStyle(probe).textWrapStyle;
   doc.body.classList.remove('is-ios');const wrapOther=view.getComputedStyle(probe).textWrapStyle;
-  check('CJK paragraphs skip WebKit pretty wrapping on iOS only',wrapIos!=='pretty'&&wrapOther==='pretty',{ios:wrapIos,other:wrapOther});
+  check('Paragraphs skip WebKit pretty wrapping on iOS only',wrapIos!=='pretty'&&wrapOther==='pretty',{ios:wrapIos,other:wrapOther});
   phone.remove();doc.body.classList.remove(...phoneClasses);doc.body.classList.add(...hadPhone);
   // Core 1.14 overrides Still from higher-specificity rules: mobile blur on
   // menus, prompts and suggestions, frosted embed buttons, a dimmed dialog's
