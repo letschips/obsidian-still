@@ -1711,6 +1711,13 @@ body:not(.is-ios) .markdown-rendered :is(p, li, .callout-content):not(.no-cjk *)
   text-wrap-style: pretty;
 }
 
+/* Phones: a long path in inline code fills the line and breaks where it runs
+   out, instead of moving down whole and leaving a gap above. Short code can
+   break too. Tables keep code whole, or columns would shrink to one letter. */
+body.is-phone .markdown-rendered :is(p, li) code:not(pre code, table code) {
+  word-break: break-all;
+}
+
 /* Headings in any language: two lines come out about the same length. */
 .markdown-rendered :is(h1, h2, h3, h4, h5, h6) {
   text-wrap-style: balance;
