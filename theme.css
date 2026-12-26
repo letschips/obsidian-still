@@ -3199,14 +3199,15 @@ body.still-peek-ribbon.show-ribbon:not(.is-mobile) .workspace-ribbon.mod-primary
 }
 
 /* The wider strip reaches the parked icons: they take clicks only once the
-   ribbon is out. */
-body.still-peek-ribbon.show-ribbon:not(.is-mobile) .workspace-ribbon.mod-primary > :not(.sidebar-toggle-button) {
+   ribbon is out. The children are named: after the :has() below, a bare
+   :not() makes every window resize restyle the whole page. */
+body.still-peek-ribbon.show-ribbon:not(.is-mobile) .workspace-ribbon.mod-primary > :is(.side-dock-actions, .side-dock-settings) {
   pointer-events: none;
   transition: pointer-events 0s var(--still-peek-linger) allow-discrete;
 }
 
-body.still-peek-ribbon.show-ribbon:not(.is-mobile) .workspace-ribbon.mod-primary:is(:hover, :focus-within) > :not(.sidebar-toggle-button),
-body.still-peek-ribbon.show-ribbon:not(.is-mobile):not(.still-peek-off) .workspace-ribbon.mod-primary:has(+ .mod-sidedock.is-sidedock-collapsed[style*="display"]:is(:hover, :focus-within)) > :not(.sidebar-toggle-button) {
+body.still-peek-ribbon.show-ribbon:not(.is-mobile) .workspace-ribbon.mod-primary:is(:hover, :focus-within) > :is(.side-dock-actions, .side-dock-settings),
+body.still-peek-ribbon.show-ribbon:not(.is-mobile):not(.still-peek-off) .workspace-ribbon.mod-primary:has(+ .mod-sidedock.is-sidedock-collapsed[style*="display"]:is(:hover, :focus-within)) > :is(.side-dock-actions, .side-dock-settings) {
   pointer-events: auto;
   transition-delay: var(--still-peek-delay);
 }

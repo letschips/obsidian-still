@@ -442,6 +442,17 @@ const settingsItems = [];
   );
 }
 
+// 17. A selector that has :has() on an earlier element must not end in a bare
+// :not(). It matches nearly everything, so each :has() change restyles the
+// whole window (0.26.11: resizing lagged behind the window edge).
+{
+  const broad = [...uncommented.matchAll(/[^{};]+(?=\{)/g)]
+    .flatMap(m => m[0].split(/,(?![^()]*\))/))
+    .map(sel => sel.trim())
+    .filter(sel => /:has\(.*[\s>+~]:not\([^\s]*\)$/.test(sel));
+  check('no :has() ending in a bare :not()', broad.length === 0, broad.slice(0, 3).join(' | '));
+}
+
 console.log(`${checksRun} checks, ${failures.length} problems`);
 for (const f of failures) console.log(`FAIL ${f}`);
 process.exitCode = failures.length ? 1 : 0;
