@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.26.15 · 2026-12-26
+
+### Fixed
+- Resizing the window is smoother. Since 0.26.11, one sidebar rule made the whole window restyle at every step.
+
 ## 0.26.14 · 2026-12-26
 
 ### Improved
