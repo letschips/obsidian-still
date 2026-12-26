@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.26.14 · 2026-12-26
+
+### Improved
+- Reading view on phones: long paths and other inline code fill the line before breaking, instead of leaving a gap at the end of the line above. Short code can break across lines too. Tables and code blocks are unchanged.
+
 ## 0.26.13 · 2026-12-25
 
 ### Improved
