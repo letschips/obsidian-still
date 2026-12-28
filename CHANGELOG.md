@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Auto-hide ribbon, quiet vault switcher and quiet status bar no longer flash into view when you switch the appearance or toggle a snippet.
+
 ## 0.27.0 · 2026-12-28
 
 ### Added

@@ -3183,6 +3183,23 @@ body.mod-macos.is-hidden-frameless:not(.is-fullscreen):not(.is-mobile):not(.stil
   --still-peek-toggle-pad: calc(32px + var(--size-4-2));
 }
 
+/* Style Settings takes every option class off and puts it back whenever the
+   styles change (a new appearance, a snippet, a theme). What an option keeps
+   hidden then counts as just closed and lingers in full view. For its first
+   moment such a part has no box, so no closing transition can start. */
+@keyframes still-settle {
+  from,
+  to {
+    display: none;
+  }
+}
+
+body.still-peek-ribbon.show-ribbon:not(.is-mobile) .workspace-ribbon.mod-primary,
+body.still-hide-vault:not(.is-mobile) .mod-left-split .workspace-sidedock-vault-profile,
+body.still-quiet-status:not(.still-status-always):not(.is-mobile) .status-bar {
+  animation: still-settle 50ms;
+}
+
 /* The peek panel must not act as a window drag region. */
 body:not(.is-mobile):not(.still-peek-off) .mod-sidedock.is-sidedock-collapsed .workspace-tab-header-container {
   app-region: no-drag;

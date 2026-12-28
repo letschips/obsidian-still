@@ -266,6 +266,8 @@ for (const side of ['left', 'right']) {
 await page.mouse.move(640, 600);
 await page.setContent(`<!doctype html><html><head><style>${app}</style><style>${theme}</style></head><body class="theme-light mod-macos is-hidden-frameless is-focused show-ribbon still-peek-ribbon"><div class="app-container" style="height: 100vh"><div class="workspace"><div class="workspace-ribbon side-dock-ribbon mod-primary"><div class="side-dock-actions"><div class="clickable-icon side-dock-ribbon-action">A</div></div></div><div class="workspace-split mod-horizontal mod-sidedock mod-left-split" id=ls style="width: 300px;"><div class="workspace-leaf-resize-handle"></div><div class="workspace-sidedock-vault-profile"><div class="workspace-drawer-vault-switcher" id=vn>Vault</div></div><div class="workspace-tabs mod-top mod-top-left-space"><div class="workspace-tab-header-container"><div class="workspace-tab-header-container-inner" id=lh><div class="workspace-tab-header">a</div></div></div><div class="workspace-tab-container" id=lc><div class="workspace-leaf"></div></div></div></div><div class="workspace-split mod-vertical mod-root" id=rs><div class="workspace-tabs mod-top mod-top-right-space"><div class="workspace-tab-header-container"></div><div class="workspace-tab-container"></div></div></div></div></div></body></html>`);
 const ribbonGeo = () => page.evaluate(() => ({pad: getComputedStyle(document.getElementById('ls')).paddingLeft, root: Math.round(document.getElementById('rs').getBoundingClientRect().left), header: Math.round(document.getElementById('lh').getBoundingClientRect().left), content: Math.round(document.getElementById('lc').getBoundingClientRect().left), vault: Math.round(document.getElementById('vn').getBoundingClientRect().left)}));
+// Past the 50ms the ribbon has no box after its option class appears.
+await page.waitForTimeout(150);
 const atRest = await ribbonGeo();
 await page.mouse.move(2, 400);
 await page.waitForTimeout(50);
@@ -324,7 +326,7 @@ await Promise.all(easeSnippets.map(async ([label, snippet]) => {
   const easePage = async collapsed => {
     await page.mouse.move(900, 600);
     await page.setContent(`<!doctype html><html><head><style>${app}</style><style>${theme}</style><style>${snippet}</style></head><body class="theme-light mod-macos is-frameless is-hidden-frameless is-focused show-ribbon still-peek-ribbon${snippet ? ' is-translucent' : ''}"><div class="app-container" style="height: 100vh"><div class="workspace"><div class="workspace-ribbon side-dock-ribbon mod-primary${collapsed ? ' is-collapsed' : ''}" id=rb><div class="side-dock-actions">${'<div class="clickable-icon side-dock-ribbon-action">A</div>'.repeat(12)}</div></div><div class="workspace-split mod-horizontal mod-sidedock mod-left-split${collapsed ? ' is-sidedock-collapsed' : ''}" id=sd style="${collapsed ? 'width: 0px; display: none;' : 'width: 300px;'}"><div class="workspace-tabs mod-top"><div class="workspace-tab-header-container"></div><div class="workspace-tab-container" id=tc></div></div></div><div class="workspace-split mod-vertical mod-root">${tabHeader('mod-top-left-space mod-top-right-space', collapsed, true)}</div></div></div></body></html>`);
-    await page.waitForTimeout(50);
+    await page.waitForTimeout(150);
   };
   const out = () => page.evaluate(() => +getComputedStyle(document.getElementById('rb')).opacity > 0.9);
   const at = async (x, y, ms) => { await page.mouse.move(x, y); await page.waitForTimeout(ms); return out(); };
@@ -461,6 +463,30 @@ for (const [label, wrap] of [['sections', (tag, html) => `<div class="el-${tag}"
     const ok = g.still && g.left === 80 && g.stuck === on && (!on || g.solid && g.editing === (view === 'reading'));
     peekChecks.push([`Sticky table header, ${view} ${cls || 'default'}${on ? '' : ' (off on phones)'}`, ok, JSON.stringify(g)]);
   }
+}
+// Style Settings removes and re-adds every option class when styles change.
+// What the options hide must not flash back, and must still open on hover.
+for (const [, extra] of easeSnippets) for (const open of [false, true]) {
+  await page.mouse.move(900, 300);
+  const opts = 'still-peek-ribbon still-hide-vault still-hide-vault-settings still-quiet-status';
+  await page.setContent(`<!doctype html><html><head><style>${app}</style><style>${theme}</style><style>${extra}</style></head><body class="theme-light mod-macos is-frameless is-hidden-frameless is-focused show-ribbon ${opts}${extra ? ' is-translucent' : ''}"><div class="app-container" style="height: 100vh"><div class="workspace"><div class="workspace-ribbon side-dock-ribbon mod-primary${open ? '' : ' is-collapsed'}" id=rb><div class="side-dock-actions"><div class="clickable-icon side-dock-ribbon-action">A</div></div></div><div class="workspace-split mod-horizontal mod-sidedock mod-left-split${open ? '' : ' is-sidedock-collapsed'}" style="${open ? 'width: 300px;' : 'width: 0px; display: none;'}"><div class="workspace-tabs mod-top"><div class="workspace-tab-header-container"></div><div class="workspace-tab-container"></div></div><div class="workspace-sidedock-vault-profile"><div class="workspace-drawer-vault-switcher">Vault</div><div class="workspace-drawer-vault-actions"><div class="clickable-icon">?</div><div class="clickable-icon" id=set>S</div></div></div></div><div class="workspace-split mod-vertical mod-root"></div></div><div class="status-bar"><div class="status-bar-item">1 word</div></div></div></body></html>`);
+  await page.waitForTimeout(700);
+  const peak = await page.evaluate(async opts => {
+    const parts = ['#rb', '.workspace-drawer-vault-switcher', '#set', '.status-bar'].map(q => document.querySelector(q));
+    const seen = () => parts.map(e => { const cs = getComputedStyle(e); return e.checkVisibility({visibilityProperty: true}) ? +cs.opacity : 0; });
+    const rest = seen(), max = [...rest];
+    document.body.classList.remove(...opts.split(' ')); seen(); document.body.classList.add(...opts.split(' '));
+    for (const t0 = performance.now(); performance.now() - t0 < 600;) { await new Promise(requestAnimationFrame); seen().forEach((v, i) => { max[i] = Math.max(max[i], v); }); }
+    return {rest, max};
+  }, opts);
+  const same = peak.max.every((v, i) => v <= peak.rest[i] + 0.01);
+  await page.mouse.move(3, 300); await page.waitForTimeout(700);
+  const out = await page.evaluate(() => +getComputedStyle(document.getElementById('rb')).opacity);
+  await page.mouse.move(900, 300); await page.waitForTimeout(100);
+  const linger = await page.evaluate(() => +getComputedStyle(document.getElementById('rb')).opacity);
+  await page.waitForTimeout(700);
+  const gone = await page.evaluate(() => +getComputedStyle(document.getElementById('rb')).opacity);
+  peekChecks.push([`Restyling keeps hidden parts hidden, sidebar ${open ? 'open' : 'collapsed'}${extra ? ', translucent' : ''}`, same && out === 1 && linger > 0.9 && gone === 0, JSON.stringify({...peak, out, linger, gone})]);
 }
 for (const [name, ok, got] of peekChecks) {
   if (!ok) fail++;

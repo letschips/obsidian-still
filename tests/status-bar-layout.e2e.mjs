@@ -64,6 +64,8 @@ async function probe(candidate, screenshot) {
    for (const pinned of [true, false]) {
     doc.body.classList.toggle('still-status-always', pinned);
     await debuggerHandle.sendCommand('CSS.forcePseudoState', {nodeId, forcedPseudoClasses: pinned ? [] : ['hover']});
+    // The pill has no box for its first 50ms after the option class appears.
+    await pause(150);
     const items = measure(), frame = bounds(bar);
     const rows = new Set(items.map(item => item.top)).size;
     const pass = Math.abs(frame.x + frame.width / 2 - width / 2) <= 1
