@@ -953,6 +953,16 @@ settings:
     type: class-toggle
     default: false
   -
+    id: still-table-sticky
+    title: Sticky table headers
+    title.zh: 表头吸顶
+    title.zh-TW: 表頭吸頂
+    description: While a long table scrolls, its header row stays at the top of the note. In the editor it steps back while you edit the table. Desktop only; needs Obsidian 1.16 with the current installer.
+    description.zh: 滚动长表格时，表头停在笔记顶端。在编辑视图里，编辑表格时表头回到原位。仅桌面端；需要 Obsidian 1.16 和较新的安装包。
+    description.zh-TW: 滾動長表格時，表頭停在筆記頂端。在編輯檢視裡，編輯表格時表頭回到原位。僅桌面端；需要 Obsidian 1.16 和較新的安裝包。
+    type: class-toggle
+    default: false
+  -
     id: still-table-cols
     title: Column lines in tables
     title.zh: 表格显示列线
@@ -4048,6 +4058,44 @@ body:not(.still-table-plain) .markdown-rendered tr:last-child > :is(th, td):last
 @media print {
   .markdown-preview-view .markdown-preview-sizer > .el-table {
     overflow-x: visible;
+  }
+}
+
+/* Option: sticky table headers. A wide table scrolls sideways in its own box.
+   With the vertical axis on clip that box only scrolls sideways, so the
+   header can stick to the note itself. Engines that turn clip into hidden
+   keep the plain header. In the editor the header steps back while the table
+   is being edited, or it would cover the row the cursor moves up to. */
+@media screen {
+  body.still-table-sticky:not(.is-mobile) .markdown-reading-view > .markdown-preview-view > .markdown-preview-sizer > .el-table,
+  body.still-table-sticky:not(.is-mobile) .view-content > .markdown-source-view.mod-cm6 .cm-content > .cm-table-widget {
+    overflow-y: clip;
+  }
+
+  /* The offset cancels the note's own top padding, which would otherwise
+     leave a strip above the header with rows showing in it. */
+  body.still-table-sticky:not(.is-mobile) .markdown-reading-view > .markdown-preview-view > .markdown-preview-sizer > .el-table > table > thead,
+  body.still-table-sticky:not(.is-mobile) .view-content > .markdown-source-view.mod-cm6 .cm-content > .cm-table-widget:not(:focus-within, .has-focus, .has-selection, .is-selected, .is-dragging) > .table-wrapper > table > thead {
+    position: sticky;
+    top: calc(-1 * var(--file-margins));
+    z-index: 1;
+    container: still-thead / scroll-state;
+  }
+
+  /* Only while stuck: square corners and solid ground, so rows do not show
+     through. Hairline tables collapse their borders, which stay behind when
+     the header sticks, so there it draws its own rule. */
+  @container still-thead scroll-state(stuck: top) {
+    body.still-table-sticky .markdown-rendered table > thead > tr > th:nth-child(n) {
+      --still-table-inner-radius: 0px;
+      background-color: var(--background-primary);
+      background-image: linear-gradient(var(--still-table-head-bg, var(--still-wash)) 0 0);
+    }
+
+    body.still-table-sticky.still-table-plain .markdown-rendered table > thead > tr > th:nth-child(n) {
+      background-image: linear-gradient(var(--still-table-head-bg, transparent) 0 0);
+      box-shadow: inset 0 calc(-1 * var(--border-width)) var(--table-border-color);
+    }
   }
 }
 

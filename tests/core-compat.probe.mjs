@@ -435,6 +435,33 @@ for (const [label, wrap] of [['sections', (tag, html) => `<div class="el-${tag}"
     peekChecks.push([`Properties at ${size}px text, ${width}px wide: ${cols} column(s), date whole`, got.cols === cols && !got.cut, JSON.stringify(got)]);
   }
 }
+// Sticky table headers: stick to the note in both views, keep sideways
+// scrolling, move nothing at rest, and step back while the table is edited.
+{
+  const table = `<table style="width:1400px"><thead><tr><th>A</th><th>B</th></tr></thead><tbody>${'<tr><td>1</td><td tabindex=0>2</td></tr>'.repeat(60)}</tbody></table>`;
+  const tail = '<p id=after>x</p><div style="height:900px"></div>';
+  const views = {
+    reading: `<div class="view-content"><div class="markdown-reading-view"><div class="markdown-preview-view markdown-rendered" id=s style="height:400px"><div class="markdown-preview-sizer markdown-preview-section"><div class="el-table" id=x>${table}</div>${tail}</div></div></div></div>`,
+    editor: `<div class="view-content"><div class="markdown-source-view cm-s-obsidian mod-cm6 is-live-preview"><div class="cm-editor"><div class="cm-scroller" id=s style="height:400px;overflow:auto"><div class="cm-sizer"><div class="cm-contentContainer"><div class="cm-content"><div class="cm-embed-block cm-table-widget markdown-rendered" id=x><div class="table-wrapper">${table}</div></div>${tail}</div></div></div></div></div></div></div>`,
+  };
+  for (const [view, html] of Object.entries(views)) for (const [cls, on] of [['', true], ['still-table-plain', true], ['still-table-auto still-table-full', true], ['is-mobile is-phone', false]]) {
+    await page.setContent(`<!doctype html><html><head><style>${app}</style><style>${theme}</style></head><body class="theme-light ${cls}">${html}</body></html>`);
+    const g = await page.evaluate(async () => {
+      const s = document.getElementById('s'), x = document.getElementById('x'), head = s.querySelector('thead'), th = head.querySelector('th');
+      const top = () => Math.round(head.getBoundingClientRect().top - s.getBoundingClientRect().top), settle = () => new Promise(r => setTimeout(r, 120));
+      const layout = () => [top(), document.getElementById('after').offsetTop, getComputedStyle(th).backgroundColor].join();
+      const before = layout();
+      document.body.classList.add('still-table-sticky');
+      const still = before === layout();
+      s.scrollTop = 600; x.scrollLeft = 80; await settle();
+      const cs = getComputedStyle(th), out = {still, stuck: top() === 0, left: x.scrollLeft, solid: cs.backgroundColor === 'rgb(250, 250, 250)' && cs.borderTopLeftRadius === '0px'};
+      s.querySelectorAll('td')[41].focus({preventScroll: true}); await settle();
+      return {...out, editing: top() === 0};
+    });
+    const ok = g.still && g.left === 80 && g.stuck === on && (!on || g.solid && g.editing === (view === 'reading'));
+    peekChecks.push([`Sticky table header, ${view} ${cls || 'default'}${on ? '' : ' (off on phones)'}`, ok, JSON.stringify(g)]);
+  }
+}
 for (const [name, ok, got] of peekChecks) {
   if (!ok) fail++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : `: got ${got}`}`);

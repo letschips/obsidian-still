@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- Sticky table headers (off by default): the header row of a long table stays at the top of the note while it scrolls. Desktop, reading view and Live Preview.
+
 ### Improved
 - Quiet properties: property names are easier to read, in light, dark and every preset.
 
