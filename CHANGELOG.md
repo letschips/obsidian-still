@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Improved
+- Quiet properties: property names are easier to read, in light, dark and every preset.
+
+### Fixed
+- Two-column properties: large text falls back to one column instead of cutting off dates and names.
+
 ## 0.26.15 · 2026-12-26
 
 ### Fixed

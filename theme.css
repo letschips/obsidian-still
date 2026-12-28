@@ -4193,7 +4193,9 @@ body.still-quiet-properties .mod-root :is(.markdown-preview-view, .markdown-sour
 .mod-root :is(.markdown-preview-view, .markdown-source-view.mod-cm6).quiet-properties:not(.no-quiet-properties) .metadata-container:not(.mod-error) {
   --metadata-gap: 1px;
   --metadata-padding: var(--size-4-1) 0 var(--size-4-3);
-  --metadata-label-text-color: var(--text-faint);
+  /* Names carry meaning, so they stay readable: halfway between the faint
+     and secondary inks is at least 4.5:1 on the page in every palette. */
+  --metadata-label-text-color: color-mix(in srgb, var(--text-muted) 50%, var(--text-faint));
   --metadata-input-text-color: var(--text-muted);
   border-bottom: var(--border-width) solid var(--still-hairline);
   margin-block-end: calc(var(--font-text-size) * 1.25);
@@ -4332,10 +4334,11 @@ body.is-mobile .mod-root :is(.markdown-preview-view, .markdown-source-view.mod-c
 }
 
 /* Option: two-column properties. Uses Obsidian's own metadata container query
-   so narrow panes, split views and mobile fall back to one column. Multi-value
-   fields (tags, aliases, lists) span both columns. Per note: compact-properties
+   so narrow panes, split views and mobile fall back to one column. The em
+   bound (520px at 16px text) keeps large text in one column until dates fit.
+   Multi-value fields (tags, aliases, lists) span both columns. Per note: compact-properties
    / no-compact-properties. */
-@container metadata (min-width: 520px) {
+@container metadata (min-width: 520px) and (min-width: 32.5em) {
   body.still-properties-columns .mod-root :is(.markdown-preview-view, .markdown-source-view.mod-cm6):not(.no-compact-properties) .metadata-properties,
   .mod-root :is(.markdown-preview-view, .markdown-source-view.mod-cm6).compact-properties:not(.no-compact-properties) .metadata-properties {
     display: grid;

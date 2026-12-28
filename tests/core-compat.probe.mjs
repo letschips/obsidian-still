@@ -399,6 +399,42 @@ for (const [label, wrap] of [['sections', (tag, html) => `<div class="el-${tag}"
   peekChecks.push([`Heading spacing (${label}): 40 above, 12 below, other gaps unchanged`, g.above === 40 && g.below === 12 && g.list === 12 && g.between === 20 && g.code >= 20 && g.headings === 20, JSON.stringify(g)]);
   peekChecks.push([`Headings balance without the CJK option (${label})`, g.wrap === 'balance', g.wrap]);
 }
+// Note properties: names stay readable in every palette, and two columns only
+// open when the text size leaves room for a whole date.
+{
+  const rows = [['负责人', 'x'], ['最后一次审核日期', '2026-12-28'], ['source', 'y'], ['status', 'z']].map(([k, v]) =>
+    `<div class="metadata-property"><div class="metadata-property-key"><input class="metadata-property-key-input" value="${k}"></div><div class="metadata-property-value"><div class="metadata-input-longtext">${v}</div></div></div>`).join('');
+  await page.setContent(`<!doctype html><html><head><style>${app}</style><style>${theme}</style></head><body><div class="mod-root" id=w><div class="markdown-preview-view markdown-rendered show-properties" style="padding:0"><div class="metadata-container"><div class="metadata-content"><div class="metadata-properties">${rows}</div></div></div></div></div></body></html>`);
+  const presets = [...new Set([...theme.matchAll(/still-preset-(\w+)/g)].map(m => m[1]))].filter(p => !['off', 'accent', 'texture'].includes(p));
+  const low = await page.evaluate(presets => {
+    const ctx = Object.assign(document.createElement('canvas'), {width: 1, height: 1}).getContext('2d', {willReadFrequently: true});
+    const lum = c => { ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); const [r, g, b] = [...ctx.getImageData(0, 0, 1, 1).data].map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const out = [];
+    for (const mode of ['light', 'dark']) for (const p of ['', ...presets]) {
+      document.body.className = `theme-${mode} still-quiet-properties ${p && 'still-preset-' + p}`;
+      const ink = lum(getComputedStyle(document.querySelector('.metadata-property-key-input')).color);
+      const probe = document.body.appendChild(document.createElement('i'));
+      probe.style.color = 'var(--background-primary)';
+      const page = lum(getComputedStyle(probe).color);
+      probe.remove();
+      const ratio = (Math.max(ink, page) + 0.05) / (Math.min(ink, page) + 0.05);
+      if (!(ratio >= 4.5)) out.push(`${mode} ${p || 'default'} ${ratio.toFixed(2)}`);
+    }
+    return out;
+  }, presets);
+  peekChecks.push([`Quiet property names reach 4.5:1 (default + ${presets.length} presets)`, presets.length >= 9 && !low.length, low.join(', ')]);
+  for (const [size, width, cols] of [[13, 500, 1], [13, 542, 2], [16, 519, 1], [16, 542, 2], [17, 700, 2], [20, 700, 2], [24, 542, 1], [24, 700, 1], [24, 800, 2]]) {
+    const got = await page.evaluate(([size, width]) => {
+      document.body.className = 'theme-light still-quiet-properties still-properties-columns';
+      document.body.style.setProperty('--font-text-size', size + 'px');
+      document.getElementById('w').style.width = width + 'px';
+      const box = document.querySelector('.metadata-properties'), v = document.querySelectorAll('.metadata-input-longtext')[1];
+      const cs = getComputedStyle(box);
+      return {cols: cs.display === 'grid' ? cs.gridTemplateColumns.split(' ').length : 1, cut: v.scrollWidth > v.clientWidth};
+    }, [size, width]);
+    peekChecks.push([`Properties at ${size}px text, ${width}px wide: ${cols} column(s), date whole`, got.cols === cols && !got.cut, JSON.stringify(got)]);
+  }
+}
 for (const [name, ok, got] of peekChecks) {
   if (!ok) fail++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : `: got ${got}`}`);
