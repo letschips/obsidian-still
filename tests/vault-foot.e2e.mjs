@@ -22,8 +22,12 @@ const code=String.raw`(async()=>{
   const nx=nameBox.left+nameBox.width/2,ny=nameBox.top+nameBox.height/2,gx=gearBox.left+gearBox.width/2,gy=gearBox.top+gearBox.height/2;
   const onName=()=>switcher.contains(document.elementFromPoint(Math.round(nx),Math.round(ny)));
   const away=async()=>{await mouse(nx,profile.getBoundingClientRect().top-60);await pause(700)};
-  stage='rest';await away();const restHit=onName();await mouse(nx,ny);await pause(60);const restHover=profile.matches(':hover');
-  check('Vault name stays hidden and out of the way at rest',!restHit&&!restHover,{restHit,restHover});
+  stage='rest';await away();const restVisible=getComputedStyle(switcher).visibility;check('Vault name stays hidden at rest',restVisible==='hidden'&&!onName(),{restVisible});
+  stage='reach';const foot=profile.getBoundingClientRect(),missed=[];
+  for(const [fx,fy] of [[2,foot.bottom-2],[8,foot.top+4],[foot.width*.25,foot.bottom-3],[foot.width*.5,foot.top+4],[foot.width*.75,ny],[foot.width-8,foot.bottom-3]]){await away();await mouse(foot.left+fx,fy);await pause(250);if(!profile.matches(':hover')||getComputedStyle(switcher).opacity!=='1')missed.push([Math.round(fx),Math.round(fy)])}
+  check('Vault name appears from anywhere along the foot, corner included',missed.length===0,{missed,foot:[foot.width,foot.height]});
+  stage='ribbon';const ribbon=document.querySelector('.workspace-ribbon.mod-primary');
+  if(document.body.matches('.still-peek-ribbon.show-ribbon')){await away();await mouse(3,innerHeight/2);await pause(600);const out=ribbon.getBoundingClientRect().left;await mouse(20,foot.bottom-20);await pause(100);const kept=ribbon.matches(':hover')&&!profile.matches(':hover');check('An open auto-hide ribbon keeps its own bottom icons',out===0&&kept,{out,kept})}
   stage='gap';await away();await mouse(gx,gy);await pause(60);const onGear=profile.matches(':hover'),lost=[];
   for(let x=gx-2;x>=nx;x-=2){await mouse(x,gy);await pause(8);if(!profile.matches(':hover'))lost.push(Math.round(x))}
   check('Vault name survives the gap from Settings',onGear&&lost.length===0&&nameBox.right<gearBox.left,{onGear,lost,name:[nameBox.left,nameBox.right],gear:[gearBox.left,gearBox.right]});

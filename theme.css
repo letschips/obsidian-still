@@ -722,9 +722,9 @@ settings:
     title: Quiet vault switcher
     title.zh: 安静的库切换器
     title.zh-TW: 安靜的庫切換器
-    description: The vault foot floats over the sidebar with only the Settings button; the vault name appears when the pointer reaches it. Help is in the command palette (search for Help).
-    description.zh: 库信息浮在侧栏底部，只留设置按钮；鼠标移上去才显示库名。帮助可在命令面板搜索「查看帮助」打开。
-    description.zh-TW: 庫資訊浮在側欄底部，只留設定按鈕；滑鼠移上去才顯示庫名。幫助可在命令面板搜尋「檢視幫助」開啟。
+    description: The vault foot floats over the sidebar with only the Settings button; the vault name appears when the pointer reaches the bottom of the sidebar. Help is in the command palette (search for Help).
+    description.zh: 库信息浮在侧栏底部，只留设置按钮；鼠标移到侧栏底部就显示库名。帮助可在命令面板搜索「查看帮助」打开。
+    description.zh-TW: 庫資訊浮在側欄底部，只留設定按鈕；滑鼠移到側欄底部就顯示庫名。幫助可在命令面板搜尋「檢視幫助」開啟。
     type: class-toggle
     default: false
   -
@@ -732,9 +732,9 @@ settings:
     title: Hide the Settings button too
     title.zh: 设置按钮也隐藏
     title.zh-TW: 設定按鈕也隱藏
-    description: Works with Quiet vault switcher. The Settings button keeps its place but stays invisible until the pointer reaches it.
-    description.zh: 配合「安静的库切换器」使用：设置按钮位置不变，平时不显示，鼠标移上去才出现。
-    description.zh-TW: 配合「安靜的庫切換器」使用：設定按鈕位置不變，平時不顯示，滑鼠移上去才出現。
+    description: Works with Quiet vault switcher. The Settings button keeps its place but stays invisible until the pointer reaches the bottom of the sidebar.
+    description.zh: 配合「安静的库切换器」使用：设置按钮位置不变，平时不显示，鼠标移到侧栏底部就出现。
+    description.zh-TW: 配合「安靜的庫切換器」使用：設定按鈕位置不變，平時不顯示，滑鼠移到側欄底部就出現。
     type: class-toggle
     default: false
   -
@@ -2929,20 +2929,22 @@ body.still-quiet-nav.is-mobile .workspace-drawer .nav-header:first-child .nav-bu
   transition: opacity 90ms var(--still-ease-out), transform 120ms var(--still-ease-out);
 }
 
-/* Option: quiet vault switcher. The profile floats over the sidebar's foot
-   and lets the pointer through, except on its buttons; reaching a button
-   reveals the vault name. */
+/* Option: quiet vault switcher. The profile floats over the sidebar's foot.
+   Its whole strip answers the pointer, so nothing small has to be found
+   first; rows beneath it scroll clear (see the room below). */
 body.still-hide-vault:not(.is-mobile) .mod-left-split .workspace-sidedock-vault-profile {
   position: absolute;
   inset: auto 0 0;
   z-index: 1;
   border-top: 0;
   background-color: transparent;
-  pointer-events: none;
 }
 
-body.still-hide-vault:not(.is-mobile) .mod-left-split .workspace-sidedock-vault-profile .clickable-icon {
-  pointer-events: auto;
+/* The parked auto-hide ribbon's trigger strip runs down to the corner. At
+   rest the foot sits in front of it (ribbon: 13, resize handle: 15), so the
+   corner itself opens the foot; once the ribbon is out it goes back on top. */
+body.still-hide-vault.still-peek-ribbon.show-ribbon:not(.is-mobile) .workspace-ribbon.mod-primary:not(:hover, :focus-within) + .mod-left-split:not(.is-sidedock-collapsed) > .workspace-sidedock-vault-profile {
+  z-index: 14;
 }
 
 /* Help stays in the command palette (Obsidian binds no key to it); the
@@ -2958,18 +2960,11 @@ body.still-hide-vault:not(.is-mobile) .mod-left-split .workspace-leaf-content:is
   padding-bottom: 64px;
 }
 
-/* Once the pointer is in, the whole foot holds the hover, so the gap between
-   Settings and the name (and a slightly off line) does not drop it. */
-body.still-hide-vault:not(.is-mobile) .mod-left-split .workspace-sidedock-vault-profile:is(:hover, :focus-within) {
-  pointer-events: auto;
-}
-
-/* The name stays clickable while it lingers; visibility, not pointer-events,
-   takes it away, because only visibility can wait. */
+/* The name stays clickable while it lingers; visibility takes it away,
+   because it can wait. */
 body.still-hide-vault:not(.is-mobile) .mod-left-split .workspace-sidedock-vault-profile .workspace-drawer-vault-switcher {
   /* The name floats over the tree, including during its closing delay. */
   background-color: var(--background-secondary);
-  pointer-events: auto;
   transition: opacity var(--still-fast) var(--still-ease-out), visibility 0s;
 }
 
@@ -2980,8 +2975,8 @@ body.still-hide-vault:not(.is-mobile) .mod-left-split .workspace-sidedock-vault-
     visibility 0s linear calc(var(--still-vault-linger) + var(--still-fast));
 }
 
-/* Option: hide Settings too. The button keeps its spot and its hit area, so
-   reaching it brings the whole foot back; it fades out with the name. */
+/* Option: hide Settings too. The button keeps its spot, and reaching
+   the foot anywhere brings it back; it fades out with the name. */
 body.still-hide-vault.still-hide-vault-settings:not(.is-mobile) .mod-left-split .workspace-drawer-vault-actions .clickable-icon {
   transition: opacity var(--still-fast) var(--still-ease-out);
 }

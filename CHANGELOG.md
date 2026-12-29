@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Improved
+- Quiet vault switcher: the vault name and Settings now appear from anywhere along the bottom of the left sidebar, corner included, not only from the Settings button.
+
 ## 0.27.1 · 2026-12-28
 
 ### Fixed
