@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.27.3 · 2026-12-29
 
 ### Improved
 - Sticky table headers: in panes shorter than 400px the header scrolls away with the table instead of covering the text.
