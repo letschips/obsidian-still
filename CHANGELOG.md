@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Improved
+- Sticky table headers: in panes shorter than 400px the header scrolls away with the table instead of covering the text.
+
+### Fixed
+- Quiet sidebar toolbar: clicking a dot before its icon appears no longer runs the button.
+- Quiet vault switcher: a quick click at the bottom of the sidebar no longer opens the vault menu or Settings before they appear.
+
 ## 0.27.2 · 2026-12-29
 
 ### Improved

@@ -31,9 +31,10 @@ const code=String.raw`(async()=>{
   stage='gap';await away();await mouse(gx,gy);await pause(60);const onGear=profile.matches(':hover'),lost=[];
   for(let x=gx-2;x>=nx;x-=2){await mouse(x,gy);await pause(8);if(!profile.matches(':hover'))lost.push(Math.round(x))}
   check('Vault name survives the gap from Settings',onGear&&lost.length===0&&nameBox.right<gearBox.left,{onGear,lost,name:[nameBox.left,nameBox.right],gear:[gearBox.left,gearBox.right]});
-  stage='off line';await away();await mouse(gx,gy);await pause(60);await mouse(nameBox.right-30,gearBox.top+1);await pause(16);
+  stage='off line';await away();await mouse(gx,gy);await pause(220); // the name takes clicks once shown
+  await mouse(nameBox.right-30,gearBox.top+1);await pause(16);
   const offLine=profile.matches(':hover')&&onName();check('Vault name survives a slightly off line',offLine,{offLine});
-  stage='linger';await mouse(nx,ny);await pause(60);await mouse(nx,profile.getBoundingClientRect().top-60);await pause(150);const lingering=onName();
+  stage='linger';await mouse(nx,ny);await pause(220);await mouse(nx,profile.getBoundingClientRect().top-60);await pause(150);const lingering=onName();
   await mouse(nx,ny);await pause(16);const regained=profile.matches(':hover');
   await mouse(nx,profile.getBoundingClientRect().top-60);await pause(700);const gone=onName();
   check('Vault name lingers after the pointer leaves, then goes',lingering&&regained&&!gone,{lingering,regained,gone});

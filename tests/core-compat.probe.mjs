@@ -442,11 +442,11 @@ for (const [label, wrap] of [['sections', (tag, html) => `<div class="el-${tag}"
 {
   const table = `<table style="width:1400px"><thead><tr><th>A</th><th>B</th></tr></thead><tbody>${'<tr><td>1</td><td tabindex=0>2</td></tr>'.repeat(60)}</tbody></table>`;
   const tail = '<p id=after>x</p><div style="height:900px"></div>';
-  const views = {
-    reading: `<div class="view-content"><div class="markdown-reading-view"><div class="markdown-preview-view markdown-rendered" id=s style="height:400px"><div class="markdown-preview-sizer markdown-preview-section"><div class="el-table" id=x>${table}</div>${tail}</div></div></div></div>`,
-    editor: `<div class="view-content"><div class="markdown-source-view cm-s-obsidian mod-cm6 is-live-preview"><div class="cm-editor"><div class="cm-scroller" id=s style="height:400px;overflow:auto"><div class="cm-sizer"><div class="cm-contentContainer"><div class="cm-content"><div class="cm-embed-block cm-table-widget markdown-rendered" id=x><div class="table-wrapper">${table}</div></div>${tail}</div></div></div></div></div></div></div>`,
-  };
-  for (const [view, html] of Object.entries(views)) for (const [cls, on] of [['', true], ['still-table-plain', true], ['still-table-auto still-table-full', true], ['is-mobile is-phone', false]]) {
+  const views = pane => ({
+    reading: `<div class="workspace-leaf-content" data-type="markdown"><div class="view-content" style="height:${pane}px;flex:none"><div class="markdown-reading-view"><div class="markdown-preview-view markdown-rendered" id=s style="height:400px"><div class="markdown-preview-sizer markdown-preview-section"><div class="el-table" id=x>${table}</div>${tail}</div></div></div></div></div>`,
+    editor: `<div class="workspace-leaf-content" data-type="markdown"><div class="view-content" style="height:${pane}px;flex:none"><div class="markdown-source-view cm-s-obsidian mod-cm6 is-live-preview"><div class="cm-editor"><div class="cm-scroller" id=s style="height:400px;overflow:auto"><div class="cm-sizer"><div class="cm-contentContainer"><div class="cm-content"><div class="cm-embed-block cm-table-widget markdown-rendered" id=x><div class="table-wrapper">${table}</div></div>${tail}</div></div></div></div></div></div></div></div>`,
+  });
+  for (const pane of [500, 322]) for (const [view, html] of Object.entries(views(pane))) for (const [cls, on] of pane < 400 ? [['', false]] : [['', true], ['still-table-plain', true], ['still-table-auto still-table-full', true], ['is-mobile is-phone', false]]) {
     await page.setContent(`<!doctype html><html><head><style>${app}</style><style>${theme}</style></head><body class="theme-light ${cls}">${html}</body></html>`);
     const g = await page.evaluate(async () => {
       const s = document.getElementById('s'), x = document.getElementById('x'), head = s.querySelector('thead'), th = head.querySelector('th');
@@ -461,7 +461,21 @@ for (const [label, wrap] of [['sections', (tag, html) => `<div class="el-${tag}"
       return {...out, editing: top() === 0};
     });
     const ok = g.still && g.left === 80 && g.stuck === on && (!on || g.solid && g.editing === (view === 'reading'));
-    peekChecks.push([`Sticky table header, ${view} ${cls || 'default'}${on ? '' : ' (off on phones)'}`, ok, JSON.stringify(g)]);
+    peekChecks.push([`Sticky table header, ${view} ${cls || 'default'}${on ? '' : pane < 400 ? ' (off in a short pane)' : ' (off on phones)'}`, ok, JSON.stringify(g)]);
+  }
+}
+// Quiet toolbar and vault foot: a click before the control can be seen only
+// wakes it; once shown, it works.
+for (const [, extra] of easeSnippets) {
+  await page.mouse.move(900, 300);
+  await page.setContent(`<!doctype html><html><head><style>${app}</style><style>${theme}</style><style>${extra}</style></head><body class="theme-light still-quiet-nav still-hide-vault still-hide-vault-settings${extra ? ' is-translucent' : ''}">${W(`<div class="workspace-split mod-sidedock mod-left-split" style="width:300px;height:500px;position:relative"><div class="workspace-leaf-content"><div class="nav-header"><div class="nav-buttons-container">${'<div class="clickable-icon nav-action-button"><svg class="svg-icon" width="16" height="16"></svg></div>'.repeat(5)}</div></div></div><div class="workspace-sidedock-vault-profile"><div class="workspace-drawer-vault-switcher">Vault</div><div class="workspace-drawer-vault-actions"><div class="clickable-icon"></div><div class="clickable-icon">S</div></div></div></div>`)}</body></html>`);
+  await page.evaluate(() => { window.hits = 0; document.querySelectorAll('.nav-action-button, .workspace-drawer-vault-switcher, .workspace-drawer-vault-actions .clickable-icon').forEach(e => e.addEventListener('click', () => window.hits++)); });
+  for (const [name, sel] of [['toolbar dot', '.nav-action-button:nth-child(3)'], ['vault name', '.workspace-drawer-vault-switcher'], ['hidden Settings', '.workspace-drawer-vault-actions .clickable-icon:last-child']]) {
+    await page.mouse.move(900, 300); await page.waitForTimeout(900);
+    const p = await page.evaluate(sel => { window.hits = 0; const r = document.querySelector(sel).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, sel);
+    await page.mouse.click(...p); const early = await page.evaluate(() => window.hits);
+    await page.waitForTimeout(500); await page.mouse.click(...p); const late = await page.evaluate(() => window.hits);
+    peekChecks.push([`Quick click on the ${name} only wakes it${extra ? ', translucent' : ''}`, early === 0 && late === 1, JSON.stringify({early, late, p})]);
   }
 }
 // Style Settings removes and re-adds every option class when styles change.

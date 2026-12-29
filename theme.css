@@ -957,9 +957,9 @@ settings:
     title: Sticky table headers
     title.zh: 表头吸顶
     title.zh-TW: 表頭吸頂
-    description: While a long table scrolls, its header row stays at the top of the note. In the editor it steps back while you edit the table. Desktop only; needs Obsidian 1.16 with the current installer.
-    description.zh: 滚动长表格时，表头停在笔记顶端。在编辑视图里，编辑表格时表头回到原位。仅桌面端；需要 Obsidian 1.16 和较新的安装包。
-    description.zh-TW: 滾動長表格時，表頭停在筆記頂端。在編輯檢視裡，編輯表格時表頭回到原位。僅桌面端；需要 Obsidian 1.16 和較新的安裝包。
+    description: While a long table scrolls, its header row stays at the top of the note. In the editor it steps back while you edit the table, and in short panes it stays off. Desktop only; needs Obsidian 1.16 with the current installer.
+    description.zh: 滚动长表格时，表头停在笔记顶端。在编辑视图里，编辑表格时表头回到原位；窗格太矮时不吸顶。仅桌面端；需要 Obsidian 1.16 和较新的安装包。
+    description.zh-TW: 滾動長表格時，表頭停在筆記頂端。在編輯檢視裡，編輯表格時表頭回到原位；窗格太矮時不吸頂。僅桌面端；需要 Obsidian 1.16 和較新的安裝包。
     type: class-toggle
     default: false
   -
@@ -2804,7 +2804,8 @@ body.still-quiet-nav:not(.is-mobile) .mod-sidedock .nav-header:first-child .nav-
 }
 
 /* Opening: a short intent delay so a pointer passing through doesn't fire
-   it, then the tiles glide open. */
+   it, then the tiles glide open. A dot only opens the row: each button takes
+   clicks once its icon can be seen. */
 body.still-quiet-nav:not(.is-mobile) .mod-sidedock .nav-header:first-child .nav-action-button {
   flex: 0 1 auto;
   width: var(--still-nav-tile);
@@ -2819,7 +2820,8 @@ body.still-quiet-nav:not(.is-mobile) .mod-sidedock .nav-header:first-child .nav-
   transition: width var(--still-nav-open) var(--still-glide) 60ms,
     height var(--still-nav-open) var(--still-glide) 60ms,
     border-radius var(--still-nav-open) var(--still-glide) 60ms,
-    background-color var(--still-fast) var(--still-ease-out);
+    background-color var(--still-fast) var(--still-ease-out),
+    pointer-events 0s calc(var(--still-nav-icon-delay, 140ms) + 80ms) allow-discrete;
 }
 
 body.still-quiet-nav:not(.is-mobile) .mod-sidedock .nav-header:first-child .nav-action-button svg {
@@ -2835,11 +2837,18 @@ body.still-quiet-nav:not(.is-mobile) .mod-sidedock .nav-header:first-child .nav-
 body.still-quiet-nav:not(.is-mobile) .mod-sidedock .nav-header:first-child .nav-action-button:nth-child(5) { --still-nav-icon-delay: 220ms; }
 body.still-quiet-nav:not(.is-mobile) .mod-sidedock .nav-header:first-child .nav-action-button:nth-child(n+6) { --still-nav-icon-delay: 240ms; }
 
+/* A button under the pointer hovers only once it takes clicks. Its icon is
+   on the way in by then and must not wait a second time. */
+body.still-quiet-nav:not(.is-mobile) .mod-sidedock .nav-header:first-child .nav-action-button:hover svg {
+  --still-nav-icon-delay: 0ms;
+}
+
 /* At rest: dots. Closing runs the other way round: icons fade first, then
    the tiles fold into dots. */
 body.still-quiet-nav:not(.is-mobile) .mod-sidedock .nav-header:first-child:not(:hover):not(:focus-within) .nav-action-button {
   width: var(--still-nav-dot);
   height: var(--still-nav-dot);
+  pointer-events: none;
   border-radius: 999px;
   background-color: var(--background-modifier-border);
   transition: width var(--still-nav-close) var(--still-glide) 60ms,
@@ -2961,29 +2970,36 @@ body.still-hide-vault:not(.is-mobile) .mod-left-split .workspace-leaf-content:is
 }
 
 /* The name stays clickable while it lingers; visibility takes it away,
-   because it can wait. */
+   because it can wait. It takes clicks only once it shows, so a quick click
+   meant for the row beneath does not open the vault menu. */
 body.still-hide-vault:not(.is-mobile) .mod-left-split .workspace-sidedock-vault-profile .workspace-drawer-vault-switcher {
   /* The name floats over the tree, including during its closing delay. */
   background-color: var(--background-secondary);
-  transition: opacity var(--still-fast) var(--still-ease-out), visibility 0s;
+  transition: opacity var(--still-fast) var(--still-ease-out), visibility 0s,
+    pointer-events 0s var(--still-fast) allow-discrete;
 }
 
 body.still-hide-vault:not(.is-mobile) .mod-left-split .workspace-sidedock-vault-profile:not(:hover):not(:focus-within) .workspace-drawer-vault-switcher:not(.has-active-menu) {
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
   transition: opacity var(--still-fast) var(--still-ease-out) var(--still-vault-linger),
-    visibility 0s linear calc(var(--still-vault-linger) + var(--still-fast));
+    visibility 0s linear calc(var(--still-vault-linger) + var(--still-fast)),
+    pointer-events 0s var(--still-vault-linger) allow-discrete;
 }
 
 /* Option: hide Settings too. The button keeps its spot, and reaching
    the foot anywhere brings it back; it fades out with the name. */
 body.still-hide-vault.still-hide-vault-settings:not(.is-mobile) .mod-left-split .workspace-drawer-vault-actions .clickable-icon {
-  transition: opacity var(--still-fast) var(--still-ease-out);
+  transition: opacity var(--still-fast) var(--still-ease-out),
+    pointer-events 0s var(--still-fast) allow-discrete;
 }
 
 body.still-hide-vault.still-hide-vault-settings:not(.is-mobile) .mod-left-split .workspace-sidedock-vault-profile:not(:hover):not(:focus-within) .workspace-drawer-vault-actions .clickable-icon {
   opacity: 0;
-  transition: opacity var(--still-fast) var(--still-ease-out) var(--still-vault-linger);
+  pointer-events: none;
+  transition: opacity var(--still-fast) var(--still-ease-out) var(--still-vault-linger),
+    pointer-events 0s var(--still-vault-linger) allow-discrete;
 }
 
 /* ========================================================================== */
@@ -4084,14 +4100,22 @@ body:not(.still-table-plain) .markdown-rendered tr:last-child > :is(th, td):last
     overflow-y: clip;
   }
 
-  /* The offset cancels the note's own top padding, which would otherwise
-     leave a strip above the header with rows showing in it. */
-  body.still-table-sticky:not(.is-mobile) .markdown-reading-view > .markdown-preview-view > .markdown-preview-sizer > .el-table > table > thead,
-  body.still-table-sticky:not(.is-mobile) .view-content > .markdown-source-view.mod-cm6 .cm-content > .cm-table-widget:not(:focus-within, .has-focus, .has-selection, .is-selected, .is-dragging) > .table-wrapper > table > thead {
-    position: sticky;
-    top: calc(-1 * var(--file-margins));
-    z-index: 1;
-    container: still-thead / scroll-state;
+  /* In a short pane a header of a few lines would take most of the view, so
+     there it scrolls away like any other row. */
+  body.still-table-sticky:not(.is-mobile) .workspace-leaf-content[data-type="markdown"] > .view-content {
+    container: still-note / size;
+  }
+
+  @container still-note (min-height: 400px) {
+    /* The offset cancels the note's own top padding, which would otherwise
+       leave a strip above the header with rows showing in it. */
+    body.still-table-sticky:not(.is-mobile) .markdown-reading-view > .markdown-preview-view > .markdown-preview-sizer > .el-table > table > thead,
+    body.still-table-sticky:not(.is-mobile) .view-content > .markdown-source-view.mod-cm6 .cm-content > .cm-table-widget:not(:focus-within, .has-focus, .has-selection, .is-selected, .is-dragging) > .table-wrapper > table > thead {
+      position: sticky;
+      top: calc(-1 * var(--file-margins));
+      z-index: 1;
+      container: still-thead / scroll-state;
+    }
   }
 
   /* Only while stuck: square corners and solid ground, so rows do not show
