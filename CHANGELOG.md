@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.27.6 · 2026-12-31
 
 ### Improved
 - Stacked tabs: titles, and the current note's icon and bar in light mode, have more contrast, most visibly with the Sand preset in a translucent window.
