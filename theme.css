@@ -2590,6 +2590,49 @@ body.mod-macos.is-hidden-frameless:not(.is-fullscreen):not(.still-tabs-left):not
   --tab-outline-color: var(--still-hairline-strong);
 }
 
+body:not(.is-mobile) .mod-root .workspace-tabs.mod-stacked {
+  --tab-stacked-header-width: 40px;
+}
+
+body:not(.is-mobile) .mod-root .mod-stacked > .workspace-tab-container > .workspace-tab-header:not(.is-active, :hover, :focus-within) .workspace-tab-header-inner-title {
+  color: color-mix(in srgb, var(--text-normal) 72%, var(--background-primary));
+}
+
+body:not(.is-mobile) .mod-root .mod-stacked > .workspace-tab-container > .workspace-tab-header.is-active {
+  --tab-stacked-font-weight: 600;
+}
+
+/* .workspace-tabs lifts this over core's hover rule, which clears the tint. */
+body:not(.is-mobile) .mod-root .workspace-tabs.mod-stacked > .workspace-tab-container > .workspace-tab-header.is-active .workspace-tab-header-inner {
+  background-color: color-mix(in srgb, var(--interactive-accent) 6%, transparent);
+}
+
+body:not(.is-mobile) .mod-root .mod-stacked > .workspace-tab-container > .workspace-tab-header.is-active .workspace-tab-header-inner-icon {
+  position: relative;
+  color: var(--text-accent);
+}
+
+/* The bar hangs on the icon, since link and pin icons push it down, and sits
+   on the outer edge: core keeps panes 300px wide, so in a narrow split the
+   pane slides over the spine's inner edge. */
+body:not(.is-mobile) .mod-root .mod-stacked > .workspace-tab-container > .workspace-tab-header.is-active .workspace-tab-header-inner-icon::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 14px);
+  inset-block-start: -7px;
+  width: 3px;
+  height: 28px;
+  border-radius: 3px;
+  background-color: var(--interactive-accent);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body:not(.is-mobile) .mod-root .mod-stacked > .workspace-tab-container > .workspace-tab-header:not(.is-active):hover .workspace-tab-header-inner {
+    background-color: var(--background-modifier-hover);
+  }
+}
+
 /* Close glyph appears on hover for a fine pointer; keyboard and touch keep it. */
 @media (hover: hover) and (pointer: fine) {
   body:not(.is-mobile) .workspace-tab-header:not(.is-active):not(:hover):not(:focus-within) .workspace-tab-header-inner-close-button {

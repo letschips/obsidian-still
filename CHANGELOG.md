@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Improved
+- Stacked tabs on desktop: slimmer 40px spines, and the current note stands out with an accent bar, icon, soft tint and bold title. Other spines light up on hover.
+
 ## 0.27.3 · 2026-12-29
 
 ### Improved

@@ -502,6 +502,27 @@ for (const [, extra] of easeSnippets) for (const open of [false, true]) {
   const gone = await page.evaluate(() => +getComputedStyle(document.getElementById('rb')).opacity);
   peekChecks.push([`Restyling keeps hidden parts hidden, sidebar ${open ? 'open' : 'collapsed'}${extra ? ', translucent' : ''}`, same && out === 1 && linger > 0.9 && gone === 0, JSON.stringify({...peak, out, linger, gone})]);
 }
+// Stacked tabs: the selected spine keeps its tint under the pointer, its bar
+// sits beside the file icon whatever status icons come first, and a pane that
+// slides over the spine (core keeps panes at least 300px wide) leaves the bar visible.
+for (const rtl of [false, true]) for (const [, extra] of easeSnippets) for (const status of ['', 'linked', 'pinned']) {
+  await page.mouse.move(900, 300);
+  const pin = status === 'pinned', icon = '<svg class="svg-icon" viewBox="0 0 24 24"></svg>';
+  await page.setContent(`<!doctype html><html><head><style>${app}</style><style>${theme}</style><style>${extra}</style></head><body class="theme-light mod-macos${rtl ? ' mod-rtl' : ''}${extra ? ' is-translucent' : ''}">${W(`<div class="workspace-split mod-vertical mod-root" style="flex:none;width:332px;height:500px"><div class="workspace-tabs mod-top mod-stacked"><div class="workspace-tab-header-container"></div><div class="workspace-tab-container" id=c><div class="workspace-tab-header tappable is-active mod-active" id=h style="left:0;right:0"><div class="workspace-tab-header-inner"><div class="workspace-tab-header-inner-icon" id=i>${icon}</div><div class="workspace-tab-header-inner-title">Note</div><div class="workspace-tab-header-status-container">${status ? `<div class="workspace-tab-header-status-icon mod-${status}">${icon}</div>` : ''}</div><div class="workspace-tab-header-inner-close-button"${pin ? ' style="display:none"' : ''}>${icon}</div></div></div><div class="workspace-leaf mod-active" style="left:40px;min-width:300px;max-width:300px"></div></div></div></div>`)}</body></html>`);
+  const read = () => page.evaluate(() => {
+    const h = document.getElementById('h'), box = e => e.getBoundingClientRect();
+    const [host, cs] = [h.firstElementChild, document.getElementById('i')].map(e => [e, getComputedStyle(e, '::before')]).find(([, cs]) => cs.content !== 'none') ?? [];
+    if (!host) return {bar: null};
+    const c = document.getElementById('c'), r = box(host), i = box(document.getElementById('i'));
+    c.scrollLeft = 1e4 * (getComputedStyle(c).direction === 'rtl' ? -1 : 1);
+    const x = r.left + parseFloat(cs.left) + 1.5, y = r.top + parseFloat(cs.top) + parseFloat(cs.height) / 2;
+    return {tint: getComputedStyle(h.firstElementChild).backgroundColor, off: Math.round(Math.abs(y - (i.top + i.bottom) / 2)), scrolled: Math.abs(c.scrollLeft), shown: h.contains(document.elementFromPoint(x, y))};
+  });
+  const rest = await read();
+  await page.hover('#h .workspace-tab-header-inner-title'); await page.waitForTimeout(250);
+  const over = await read();
+  peekChecks.push([`Selected stacked spine${status ? `, ${status}` : ''}${rtl ? ', RTL' : ''}${extra ? ', translucent' : ''}`, rest.off <= 1 && rest.shown && (rtl || rest.scrolled === 8) && rest.tint !== 'rgba(0, 0, 0, 0)' && over.tint === rest.tint, JSON.stringify({rest, over})]);
+}
 for (const [name, ok, got] of peekChecks) {
   if (!ok) fail++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : `: got ${got}`}`);

@@ -61,24 +61,26 @@ const code=String.raw`(async()=>{
   const hadSoft=doc.body.classList.contains('still-peek-soft');
   doc.body.classList.add('still-peek-soft');const soft=surface().image;doc.body.classList.remove('still-peek-soft');const solid=surface().image;doc.body.classList.toggle('still-peek-soft',hadSoft);
   ribbon.classList.remove('is-collapsed');
-  doc.body.classList.remove('still-peek-ribbon','show-ribbon');doc.body.classList.add(...had);
   check('Floating ribbon matches the peek panel surface',soft.includes(tone('--background-secondary'))&&solid.includes(tone('--background-secondary')),{soft,solid});
   check('Floating ribbon paints its own opaque surface',parked.image.startsWith('linear-gradient')&&parked.position==='absolute'&&parked.zIndex==='-1'&&plain.image==='none',{plain,parked});
   check('Ribbon beside an open sidebar has no surface',open.image==='none',{open});
   // Ribbon tiles: 32px hit areas, 4px apart, centred in the ribbon.
-  stage='ribbon tiles';const tiles=[...host.querySelectorAll('.side-dock-ribbon-action')],box=tiles.map(t=>t.getBoundingClientRect()),actions=view.getComputedStyle(host.querySelector('.side-dock-actions')),ribbonStyle=view.getComputedStyle(ribbon);
+  stage='ribbon tiles';
+  const waitForRibbon=node=>Promise.all(node.getAnimations().filter(animation=>animation.animationName==='still-settle').map(animation=>animation.finished));
+  await waitForRibbon(ribbon);
+  const tiles=[...host.querySelectorAll('.side-dock-ribbon-action')],box=tiles.map(t=>t.getBoundingClientRect()),actions=view.getComputedStyle(host.querySelector('.side-dock-actions')),ribbonStyle=view.getComputedStyle(ribbon);
   check('Ribbon tiles are 32px with a 4px gap, centred',box.every(b=>b.width===32&&b.height===32)&&actions.rowGap==='4px'&&ribbonStyle.paddingLeft==='6px'&&ribbonStyle.paddingRight==='6px',{sizes:box.map(b=>[b.width,b.height]),gap:actions.rowGap,paddingLeft:ribbonStyle.paddingLeft,paddingRight:ribbonStyle.paddingRight});
   // Without a hidden title bar core puts the left sidebar toggle inside the
   // ribbon at top 0, meant for the corner above it. The auto-hide ribbon is
   // positioned, so that top lands on the first tile unless the ribbon makes
   // room. A ribbon without the toggle (macOS hidden frame) keeps its top.
-  stage='ribbon toggle';const hadToggle=['still-peek-ribbon','show-ribbon'].filter(c=>doc.body.classList.contains(c));
+  stage='ribbon toggle';
   const frame=doc.createElement('div');frame.style.cssText='position:relative;height:240px';
   frame.innerHTML='<div class="workspace-ribbon side-dock-ribbon mod-primary"><div class="sidebar-toggle-button mod-left"><div class="clickable-icon"></div></div><div class="side-dock-actions"><div class="side-dock-ribbon-action clickable-icon"></div></div></div>';host.append(frame);
-  doc.body.classList.add('still-peek-ribbon','show-ribbon');
+  await waitForRibbon(frame.querySelector('.workspace-ribbon'));
   const tg=frame.querySelector('.sidebar-toggle-button').getBoundingClientRect(),tile=frame.querySelector('.side-dock-ribbon-action').getBoundingClientRect(),bare=view.getComputedStyle(ribbon).paddingTop;
-  frame.remove();doc.body.classList.remove('still-peek-ribbon','show-ribbon');doc.body.classList.add(...hadToggle);
-  check('Auto-hide ribbon keeps the sidebar toggle above its first tile',tg.height>0&&tg.bottom<=tile.top,{toggle:[tg.top,tg.bottom],tile:tile.top});
+  frame.remove();doc.body.classList.remove('still-peek-ribbon','show-ribbon');doc.body.classList.add(...had);
+  check('Auto-hide ribbon keeps the sidebar toggle above its first tile',tg.height>0&&tile.height>0&&tg.bottom<=tile.top,{toggle:[tg.top,tg.bottom],tile:tile.top});
   check('Auto-hide ribbon without the toggle keeps its top',bare==='0px',{paddingTop:bare});
   // A leaf in a collapsed sidebar stays active after the pointer leaves; the
   // peek panel must still park, and stay open only while focus is inside (plus

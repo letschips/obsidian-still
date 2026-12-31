@@ -131,6 +131,31 @@ const code=String.raw`(async()=>{
     if(palette==='theme-light')check(preset+': light floating layers inherit the palette',color('.audit-menu')!=='rgb(255, 255, 255)'&&alpha(color('.audit-menu'))===1,{menu:color('.audit-menu'),page:token('--background-primary')});
    }
   }
+  stage='stacked tab selection';
+  const tabs=element('.audit-tabs');
+  const header=doc.createElement('div');
+  header.className='workspace-tab-header';
+  header.style.transition='none';
+  header.innerHTML='<div class="workspace-tab-header-inner"><div class="workspace-tab-header-inner-icon"></div><div class="workspace-tab-header-inner-title">Tempo 笔记</div></div>';
+  element('.workspace-tab-container').prepend(header);
+  const spineState=()=>{
+   const marker=view.getComputedStyle(header.querySelector('.workspace-tab-header-inner-icon'),'::before');
+   return {width:header.offsetWidth,weight:Number(style('.audit-tabs .workspace-tab-header-inner-title').fontWeight),marked:marker.content!=='none'&&parseFloat(marker.height)>0&&alpha(marker.backgroundColor)>0,solid:alpha(color('.audit-tabs .workspace-tab-header'))===1};
+  };
+  for(const palette of ['theme-light','theme-dark'])for(const glass of snippetStyles.length?[false,true]:[false]){
+   state(palette,null,'still-backdrop-window',...(glass?['is-translucent']:[]));
+   for(const sheet of snippetStyles)sheet.sheet.disabled=!glass;
+   tabs.classList.add('mod-stacked');
+   header.classList.remove('is-active');
+   const idle=spineState();
+   header.classList.add('is-active');
+   const active=spineState();
+   tabs.classList.remove('mod-stacked');
+   check(palette+' glass='+glass+': selected spine stands out without shifting panes or marking ordinary tabs',
+    active.weight>idle.weight&&active.marked&&!idle.marked&&!spineState().marked&&idle.solid&&active.solid&&idle.width===active.width&&idle.width===40,{idle,active});
+  }
+  header.remove();
+  for(const sheet of snippetStyles)sheet.sheet.disabled=true;
   stage='whole-window selector bounds';
   state('theme-light','mist','still-backdrop-frame');
   const sidebarBaseline=color('.audit-side .markdown-preview-view');
@@ -246,9 +271,12 @@ const code=String.raw`(async()=>{
     check(palette+': glass snippet keeps stacked pages and Bases solid',alpha(color('.audit-main-leaf'))===1&&alpha(color('.bases-tbody'))===1,{leaf:color('.audit-main-leaf'),base:color('.bases-tbody')});
     element('.audit-tabs').classList.remove('mod-stacked');
     state(palette,'paper','still-backdrop-window','is-translucent','still-hide-vault');
+    const footer=element('.workspace-sidedock-vault-profile');
+    await Promise.all(footer.getAnimations().filter(animation=>animation.animationName==='still-settle').map(animation=>animation.finished));
     check(palette+': hidden vault footer adds no fog patch',alpha(color('.workspace-sidedock-vault-profile'))===0,{footer:color('.workspace-sidedock-vault-profile')});
     const footerButton=element('.workspace-sidedock-vault-profile .clickable-icon');footerButton.tabIndex=0;footerButton.focus();
-    check(palette+': vault footer keeps its focused surface',alpha(color('.workspace-sidedock-vault-profile'))>0,{footer:color('.workspace-sidedock-vault-profile')});
+    const focused=doc.activeElement===footerButton&&footer.matches(':focus-within');
+    check(palette+': vault footer keeps its focused surface',focused&&alpha(color('.workspace-sidedock-vault-profile'))>0,{focused,footer:color('.workspace-sidedock-vault-profile')});
     footerButton.blur();
     check(palette+': glass floats use the theme raised surface',same(color('.audit-menu'),token('--still-raised')),{menu:color('.audit-menu'),raised:token('--still-raised')});
    }
