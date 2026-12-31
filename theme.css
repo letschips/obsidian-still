@@ -2604,12 +2604,12 @@ body:not(.is-mobile) .mod-root .mod-stacked > .workspace-tab-container > .worksp
 
 /* .workspace-tabs lifts this over core's hover rule, which clears the tint. */
 body:not(.is-mobile) .mod-root .workspace-tabs.mod-stacked > .workspace-tab-container > .workspace-tab-header.is-active .workspace-tab-header-inner {
-  background-color: color-mix(in srgb, var(--interactive-accent) 6%, transparent);
+  background-color: var(--still-spine-tint, color-mix(in srgb, var(--interactive-accent) 6%, transparent));
 }
 
 body:not(.is-mobile) .mod-root .mod-stacked > .workspace-tab-container > .workspace-tab-header.is-active .workspace-tab-header-inner-icon {
   position: relative;
-  color: var(--text-accent);
+  color: var(--still-spine-icon, var(--text-accent));
 }
 
 /* The bar hangs on the icon, since link and pin icons push it down, and sits
@@ -2623,8 +2623,16 @@ body:not(.is-mobile) .mod-root .mod-stacked > .workspace-tab-container > .worksp
   width: 3px;
   height: 28px;
   border-radius: 3px;
-  background-color: var(--interactive-accent);
+  background-color: var(--still-spine-bar, var(--interactive-accent));
   pointer-events: none;
+}
+
+/* Split view: only the group in use keeps the accent. Focus in a sidebar
+   leaves no group in use, so every spine keeps it then. */
+body:not(.is-mobile) .mod-root:has(.workspace-tabs.mod-active) .workspace-tabs.mod-stacked:not(.mod-active) {
+  --still-spine-tint: color-mix(in srgb, var(--text-normal) 4%, transparent);
+  --still-spine-icon: var(--text-muted);
+  --still-spine-bar: var(--text-faint);
 }
 
 @media (hover: hover) and (pointer: fine) {

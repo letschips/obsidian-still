@@ -523,6 +523,19 @@ for (const rtl of [false, true]) for (const [, extra] of easeSnippets) for (cons
   const over = await read();
   peekChecks.push([`Selected stacked spine${status ? `, ${status}` : ''}${rtl ? ', RTL' : ''}${extra ? ', translucent' : ''}`, rest.off <= 1 && rest.shown && (rtl || rest.scrolled === 8) && rest.tint !== 'rgba(0, 0, 0, 0)' && over.tint === rest.tint, JSON.stringify({rest, over})]);
 }
+// Split view: a stacked group turns gray only while another main group is in use.
+for (const palette of ['theme-light', 'theme-dark']) for (const [, extra] of easeSnippets) {
+  const group = id => `<div class="workspace-tabs mod-top mod-stacked" id=${id}><div class="workspace-tab-container"><div class="workspace-tab-header tappable is-active"><div class="workspace-tab-header-inner"><div class="workspace-tab-header-inner-icon"></div><div class="workspace-tab-header-inner-title">Note</div></div></div></div></div>`;
+  await page.setContent(`<!doctype html><html><head><style>${app}</style><style>${theme}</style><style>${extra}</style></head><body class="${palette} mod-macos${extra ? ' is-translucent' : ''}">${W(`<div class="workspace-split mod-sidedock mod-left-split"><div class="workspace-tabs" id=side></div></div><div class="workspace-split mod-vertical mod-root">${group('a')}<div class="workspace-split mod-horizontal">${group('b')}</div></div>`)}</body></html>`);
+  const got = await page.evaluate(() => {
+    const look = id => { const q = s => document.querySelector(`#${id} ${s}`), icon = q('.workspace-tab-header-inner-icon'); return [getComputedStyle(q('.workspace-tab-header-inner')).backgroundColor, getComputedStyle(icon).color, getComputedStyle(icon, '::before').backgroundColor, getComputedStyle(q('.workspace-tab-header-inner-title')).fontWeight].join(' | '); };
+    const out = {};
+    for (const id of ['a', 'b', 'side']) { document.getElementById(id).classList.add('mod-active'); out[id] = [look('a'), look('b')]; document.getElementById(id).classList.remove('mod-active'); }
+    return out;
+  });
+  const [on, off] = got.a, differ = on.split(' | ').map((v, i) => v !== off.split(' | ')[i]).join();
+  peekChecks.push([`Split stacked groups, ${palette}${extra ? ', translucent' : ''}`, differ === 'true,true,true,false' && got.b.join() === [off, on].join() && got.side.join() === [on, on].join(), JSON.stringify(got)]);
+}
 for (const [name, ok, got] of peekChecks) {
   if (!ok) fail++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : `: got ${got}`}`);
