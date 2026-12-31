@@ -536,6 +536,28 @@ for (const palette of ['theme-light', 'theme-dark']) for (const [, extra] of eas
   const [on, off] = got.a, differ = on.split(' | ').map((v, i) => v !== off.split(' | ')[i]).join();
   peekChecks.push([`Split stacked groups, ${palette}${extra ? ', translucent' : ''}`, differ === 'true,true,true,false' && got.b.join() === [off, on].join() && got.side.join() === [on, on].join(), JSON.stringify(got)]);
 }
+// Stacked spines stay readable in every palette: 4.5 for titles at rest, 3 for
+// the current note's icon and bar.
+for (const palette of ['theme-light', 'theme-dark']) for (const [, extra] of easeSnippets) {
+  const tab = c => `<div class="workspace-tab-header tappable ${c}"><div class="workspace-tab-header-inner"><div class="workspace-tab-header-inner-icon"></div><div class="workspace-tab-header-inner-title">Note</div></div></div>`;
+  await page.setContent(`<!doctype html><html><head><style>${app}</style><style>${theme}</style><style>${extra}</style><style>*, *::before { transition: none !important }</style></head><body>${W(`<div class="workspace-split mod-vertical mod-root"><div class="workspace-tabs mod-top mod-stacked"><div class="workspace-tab-container">${tab('')}${tab('is-active')}</div></div></div>`)}</body></html>`);
+  const presets = ['off', ...new Set([...theme.matchAll(/\.still-preset-([a-z]+)/g)].map(m => m[1]).filter(n => n !== 'off' && n !== 'accent'))];
+  const low = await page.evaluate(([presets, base]) => {
+    const ctx = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
+    const paint = (...layers) => { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 1, 1); for (const c of layers) { ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); } return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+    const lum = c => { const [r, g, b] = c.map(v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)]; return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const [rest, cur] = document.querySelectorAll('.workspace-tab-header'), q = (e, s, pseudo) => getComputedStyle(e.querySelector(s), pseudo), out = [];
+    for (const preset of presets) for (const accent of ['', ' still-preset-accent']) {
+      document.body.className = `${base} still-preset-${preset}${accent}`;
+      const ground = getComputedStyle(rest).backgroundColor, on = [getComputedStyle(cur).backgroundColor, q(cur, '.workspace-tab-header-inner').backgroundColor], icon = '.workspace-tab-header-inner-icon';
+      const got = {title: ratio(paint(ground, q(rest, '.workspace-tab-header-inner-title').color), paint(ground)), icon: ratio(paint(...on, q(cur, icon).color), paint(...on)), bar: ratio(paint(...on, q(cur, icon, '::before').backgroundColor), paint(...on))};
+      for (const [part, value] of Object.entries(got)) if (value < (part === 'title' ? 4.5 : 3)) out.push(`${preset}${accent} ${part} ${value.toFixed(2)}`);
+    }
+    return out;
+  }, [presets, `${palette} mod-macos still-backdrop-window${extra ? ' is-translucent' : ''}`]);
+  peekChecks.push([`Stacked spine contrast, ${palette}${extra ? ', translucent' : ''}`, presets.length > 5 && low.length === 0, low.join('; ')]);
+}
 for (const [name, ok, got] of peekChecks) {
   if (!ok) fail++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : `: got ${got}`}`);

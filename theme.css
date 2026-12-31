@@ -2595,7 +2595,7 @@ body:not(.is-mobile) .mod-root .workspace-tabs.mod-stacked {
 }
 
 body:not(.is-mobile) .mod-root .mod-stacked > .workspace-tab-container > .workspace-tab-header:not(.is-active, :hover, :focus-within) .workspace-tab-header-inner-title {
-  color: color-mix(in srgb, var(--text-normal) 72%, var(--background-primary));
+  color: color-mix(in srgb, var(--text-normal) 76%, var(--background-primary));
 }
 
 body:not(.is-mobile) .mod-root .mod-stacked > .workspace-tab-container > .workspace-tab-header.is-active {
@@ -2625,6 +2625,12 @@ body:not(.is-mobile) .mod-root .mod-stacked > .workspace-tab-container > .worksp
   border-radius: 3px;
   background-color: var(--still-spine-bar, var(--interactive-accent));
   pointer-events: none;
+}
+
+/* The plain accent is too pale for thin marks on tinted light spines. */
+body.theme-light:not(.is-mobile) .mod-root .workspace-tabs.mod-stacked {
+  --still-spine-icon: color-mix(in srgb, var(--text-accent) 85%, var(--text-normal));
+  --still-spine-bar: color-mix(in srgb, var(--interactive-accent) 75%, var(--text-normal));
 }
 
 /* Split view: only the group in use keeps the accent. Focus in a sidebar
