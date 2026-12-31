@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.27.5 · 2026-12-31
 
 ### Improved
 - Stacked tabs in a split: only the group in use keeps the accent color; the others mark their current note in gray.
